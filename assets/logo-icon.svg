@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="mfj-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A5241"/>
+      <stop offset="100%" stop-color="#2F352A"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="46" fill="url(#mfj-bg)"/>
+  <path d="M36 68 Q68 56 100 76 Q132 56 164 68 V150 Q132 138 100 158 Q68 138 36 150 Z" fill="#F5F7FA"/>
+  <path d="M100 76 V158" stroke="#3F4639" stroke-width="4"/>
+  <path d="M50 114h14v22H50z M74 104h14v32H74z M112 96h14v40h-14z M136 82h14v54h-14z" fill="#3F4639"/>
+  <path d="M48 98 L80 82 L108 90 L154 46" fill="none" stroke="#D2A33E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M136 42 H158 V64" fill="none" stroke="#D2A33E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="158" cy="154" r="29" fill="#D2A33E" stroke="#3F4639" stroke-width="6"/>
+  <text x="158" y="166" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-weight="600" font-size="34" fill="#3F4639">₹</text>
+</svg>
