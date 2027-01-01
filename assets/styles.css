@@ -146,7 +146,7 @@ a { color: inherit; text-decoration: none; }
   font-size: 17px;
   color: rgba(245, 247, 250, 0.88);
   max-width: 580px;
-  margin: 0 auto 28px;
+  margin: 0 auto;
 }
 
 /* Slim Notice Strip */
