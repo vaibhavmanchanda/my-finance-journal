@@ -18,40 +18,24 @@
     .calc-hero h1 { font-size: clamp(24px, 3.2vw, 32px); font-weight: 600; margin-bottom: 4px; }
     .calc-hero p { font-size: 14.5px; color: rgba(245, 247, 250, 0.88); max-width: 620px; margin: 0 auto; }
 
-    /* Top Tabs Bar (Option 3) */
-    .hub-tabs-wrap {
-      background: var(--white);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
-    }
-    .hub-tabs {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
+    /* Back to all calculators button */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      overflow-x: auto;
-      padding-top: 6px;
-    }
-    .hub-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 13px 18px;
-      font-family: inherit;
-      font-size: 15.5px;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .hub-tab:hover { color: var(--olive-deep); }
-    .hub-tab.active {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 14px;
       color: var(--olive-deep);
+      font-family: inherit;
+      font-size: 13.5px;
       font-weight: 600;
-      border-bottom-color: var(--gold);
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
-    .hub-tab.soon { opacity: 0.42; font-weight: 400; }
-    .hub-tab.soon:hover { opacity: 0.72; }
+    .back-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; animation: fadeSlideIn 0.3s ease; }
@@ -636,17 +620,6 @@
     <p>Simple, transparent tools to test hypothetical numbers.</p>
   </header>
 
-  <div class="hub-tabs-wrap">
-    <div class="hub-tabs" role="tablist" aria-label="Calculators">
-      <button class="hub-tab" data-tab="emergency" onclick="showTab('emergency', this)">Emergency Fund</button>
-      <button class="hub-tab soon" data-tab="term" onclick="showTab('term', this)">Term Insurance</button>
-      <button class="hub-tab soon" data-tab="postjob" onclick="showTab('postjob', this)">Post-Job Cost</button>
-      <button class="hub-tab soon" data-tab="rentbuy" onclick="showTab('rentbuy', this)">Rent vs Buy</button>
-      <button class="hub-tab soon" data-tab="seq" onclick="showTab('seq', this)">Bad-Timing Simulator</button>
-      <button class="hub-tab soon" data-tab="fire" onclick="showTab('fire', this)">FIRE Stress-Test</button>
-    </div>
-  </div>
-
   <main class="section section-soft" style="padding-top: 32px;">
     <div class="container">
 
@@ -654,7 +627,7 @@
       <div id="tab-chooser" class="tab-pane active">
         <div class="chooser-head">
           <h2>Which calculator would you like to use?</h2>
-          <p>Choose a tool below, or switch anytime using the tabs above.</p>
+          <p>Choose a tool below to get started.</p>
         </div>
 
         <div class="chooser-grid">
@@ -716,6 +689,7 @@
 
       <!-- ==================== TAB 1: EMERGENCY FUND (LIVE) ==================== -->
       <div id="tab-emergency" class="tab-pane">
+        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
         <div class="goal-card">
           <strong>Goal:</strong> Estimate how much accessible cash protects you from debt or selling investments during a surprise.
         </div>
@@ -879,6 +853,7 @@
 
       <!-- ==================== UPCOMING CALCULATOR TABS ==================== -->
       <div id="tab-term" class="tab-pane">
+        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
         <div class="soon-card">
           <span class="soon-badge">Coming Soon</span>
           <h2>Term Insurance Need</h2>
@@ -888,6 +863,7 @@
       </div>
 
       <div id="tab-postjob" class="tab-pane">
+        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
         <div class="soon-card">
           <span class="soon-badge">Coming Soon</span>
           <h2>Post-Job Cost Calculator</h2>
@@ -897,6 +873,7 @@
       </div>
 
       <div id="tab-rentbuy" class="tab-pane">
+        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
         <div class="soon-card">
           <span class="soon-badge">Coming Soon</span>
           <h2>Rent vs Buy</h2>
@@ -906,6 +883,7 @@
       </div>
 
       <div id="tab-seq" class="tab-pane">
+        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
         <div class="soon-card">
           <span class="soon-badge">Coming Soon</span>
           <h2>Bad-Timing (Sequence Risk) Simulator</h2>
@@ -915,6 +893,7 @@
       </div>
 
       <div id="tab-fire" class="tab-pane">
+        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
         <div class="soon-card">
           <span class="soon-badge">Coming Soon</span>
           <h2>FIRE Stress-Test</h2>
@@ -965,20 +944,13 @@
   <script>
     let currentMode = "simple";
 
-    function showTab(id, btn) {
+    function openById(id) {
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + id).classList.add("active");
-      document.querySelectorAll(".hub-tab").forEach(t => t.classList.remove("active"));
-      if (btn) btn.classList.add("active");
       if (history.replaceState) {
         history.replaceState(null, "", id === "chooser" ? "./calculators.html" : "#" + id);
       }
-    }
-
-    function openById(id) {
-      const btn = document.querySelector(`.hub-tab[data-tab="${id}"]`);
-      showTab(id, btn);
-      window.scrollTo({ top: 140, behavior: "smooth" });
+      window.scrollTo({ top: id === "chooser" ? 0 : 120, behavior: "smooth" });
     }
 
     function jumpToEmergency() {
@@ -986,13 +958,12 @@
     }
 
     // Open specific calculator if linked via URL hash (e.g. calculators.html#emergency);
-    // otherwise show the default chooser view so nothing is pre-selected.
+    // otherwise show the default chooser grid so nothing is pre-selected.
     (function initFromHash() {
       const valid = ["emergency", "term", "postjob", "rentbuy", "seq", "fire"];
       const hash = window.location.hash.replace("#", "");
       if (valid.includes(hash)) {
-        const btn = document.querySelector(`.hub-tab[data-tab="${hash}"]`);
-        showTab(hash, btn);
+        openById(hash);
       }
     })();
 
