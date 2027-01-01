@@ -541,8 +541,57 @@
 
     .hidden { display: none; }
 
+    /* Default chooser grid when no calculator is selected yet */
+    .chooser-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .chooser-head h2 { font-size: 26px; color: var(--olive-deep); margin-bottom: 6px; }
+    .chooser-head p { font-size: 15px; color: var(--muted); }
+    .chooser-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .chooser-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--olive-muted);
+      border-radius: 8px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-top-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .chooser-card.live { border-top-color: var(--gold); }
+    .chooser-card.soon { opacity: 0.72; }
+    .chooser-card:hover {
+      transform: translateY(-2px);
+      border-top-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(45, 50, 40, 0.08);
+      opacity: 1;
+    }
+    .c-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .c-badge.live { color: var(--olive-deep); background: rgba(63, 70, 57, 0.1); }
+    .c-badge.soon { color: var(--muted); background: var(--bg); }
+    .chooser-card h3 { font-size: 20px; color: var(--olive-deep); margin-bottom: 8px; line-height: 1.25; }
+    .chooser-card p { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .c-action { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--olive-deep); }
+
     @media (max-width: 880px) {
-      .calc-shell, .compare-grid, .kpi-grid, .bd-split { grid-template-columns: 1fr; }
+      .calc-shell, .compare-grid, .kpi-grid, .bd-split, .chooser-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -576,20 +625,84 @@
 
   <div class="hub-tabs-wrap">
     <div class="hub-tabs" role="tablist" aria-label="Calculators">
-      <button class="hub-tab active" onclick="showTab('emergency', this)">Emergency Fund</button>
-      <button class="hub-tab soon" onclick="showTab('term', this)">Term Insurance</button>
-      <button class="hub-tab soon" onclick="showTab('postjob', this)">Post-Job Cost</button>
-      <button class="hub-tab soon" onclick="showTab('rentbuy', this)">Rent vs Buy</button>
-      <button class="hub-tab soon" onclick="showTab('seq', this)">Bad-Timing Simulator</button>
-      <button class="hub-tab soon" onclick="showTab('fire', this)">FIRE Stress-Test</button>
+      <button class="hub-tab" data-tab="emergency" onclick="showTab('emergency', this)">Emergency Fund</button>
+      <button class="hub-tab soon" data-tab="term" onclick="showTab('term', this)">Term Insurance</button>
+      <button class="hub-tab soon" data-tab="postjob" onclick="showTab('postjob', this)">Post-Job Cost</button>
+      <button class="hub-tab soon" data-tab="rentbuy" onclick="showTab('rentbuy', this)">Rent vs Buy</button>
+      <button class="hub-tab soon" data-tab="seq" onclick="showTab('seq', this)">Bad-Timing Simulator</button>
+      <button class="hub-tab soon" data-tab="fire" onclick="showTab('fire', this)">FIRE Stress-Test</button>
     </div>
   </div>
 
   <main class="section section-soft" style="padding-top: 32px;">
     <div class="container">
 
+      <!-- ==================== DEFAULT CHOOSER VIEW ==================== -->
+      <div id="tab-chooser" class="tab-pane active">
+        <div class="chooser-head">
+          <h2>Which calculator would you like to use?</h2>
+          <p>Choose a tool below, or switch anytime using the tabs above.</p>
+        </div>
+
+        <div class="chooser-grid">
+          <div class="chooser-card live" onclick="openById('emergency')">
+            <div>
+              <span class="c-badge live">Live</span>
+              <h3>Emergency Fund Size</h3>
+              <p>Estimate how much accessible cash protects you from debt or selling investments during a surprise.</p>
+            </div>
+            <span class="c-action">Open Calculator →</span>
+          </div>
+
+          <div class="chooser-card soon" onclick="openById('term')">
+            <div>
+              <span class="c-badge soon">Coming Soon</span>
+              <h3>Term Insurance Need</h3>
+              <p>Estimate how much extra term life cover a family needs for lifestyle, debts, and future goals.</p>
+            </div>
+            <span class="c-action">Preview Status →</span>
+          </div>
+
+          <div class="chooser-card soon" onclick="openById('postjob')">
+            <div>
+              <span class="c-badge soon">Coming Soon</span>
+              <h3>Post-Job Cost Calculator</h3>
+              <p>Estimate realistic future yearly spending using separate inflation rates and lumpy expenses.</p>
+            </div>
+            <span class="c-action">Preview Status →</span>
+          </div>
+
+          <div class="chooser-card soon" onclick="openById('rentbuy')">
+            <div>
+              <span class="c-badge soon">Coming Soon</span>
+              <h3>Rent vs Buy</h3>
+              <p>Compare net worth, EMI strain, break-even appreciation, and shift in a hypothetical FIRE date.</p>
+            </div>
+            <span class="c-action">Preview Status →</span>
+          </div>
+
+          <div class="chooser-card soon" onclick="openById('seq')">
+            <div>
+              <span class="c-badge soon">Coming Soon</span>
+              <h3>Bad-Timing Simulator</h3>
+              <p>See how an early market downturn affects retirement and compare 0, 2, or 5-year debt buffers.</p>
+            </div>
+            <span class="c-action">Preview Status →</span>
+          </div>
+
+          <div class="chooser-card soon" onclick="openById('fire')">
+            <div>
+              <span class="c-badge soon">Coming Soon</span>
+              <h3>FIRE Stress-Test</h3>
+              <p>Test whether a hypothetical corpus lasts through retirement across inflation, health, and tax.</p>
+            </div>
+            <span class="c-action">Preview Status →</span>
+          </div>
+        </div>
+      </div>
+
       <!-- ==================== TAB 1: EMERGENCY FUND (LIVE) ==================== -->
-      <div id="tab-emergency" class="tab-pane active">
+      <div id="tab-emergency" class="tab-pane">
         <div class="goal-card">
           <strong>Goal:</strong> Estimate how much accessible cash protects you from debt or selling investments during a surprise.
         </div>
@@ -843,13 +956,32 @@
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + id).classList.add("active");
       document.querySelectorAll(".hub-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (history.replaceState) {
+        history.replaceState(null, "", id === "chooser" ? "./calculators.html" : "#" + id);
+      }
+    }
+
+    function openById(id) {
+      const btn = document.querySelector(`.hub-tab[data-tab="${id}"]`);
+      showTab(id, btn);
+      window.scrollTo({ top: 140, behavior: "smooth" });
     }
 
     function jumpToEmergency() {
-      const firstBtn = document.querySelector(".hub-tab");
-      showTab("emergency", firstBtn);
+      openById("emergency");
     }
+
+    // Open specific calculator if linked via URL hash (e.g. calculators.html#emergency);
+    // otherwise show the default chooser view so nothing is pre-selected.
+    (function initFromHash() {
+      const valid = ["emergency", "term", "postjob", "rentbuy", "seq", "fire"];
+      const hash = window.location.hash.replace("#", "");
+      if (valid.includes(hash)) {
+        const btn = document.querySelector(`.hub-tab[data-tab="${hash}"]`);
+        showTab(hash, btn);
+      }
+    })();
 
     function formatINR(amount) {
       return "₹" + Math.round(amount).toLocaleString("en-IN");
