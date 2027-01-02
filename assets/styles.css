@@ -248,6 +248,18 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted);
 }
 
+/* Shared full-width Educational Estimate disclaimer strip (matches Assumptions tint) */
+.disclaimer-full {
+  margin-top: 20px;
+  background: rgba(210, 163, 62, 0.065);
+  border: 1px dashed rgba(210, 163, 62, 0.58);
+  border-left: 3px solid var(--gold);
+  padding: 13px 18px;
+  font-size: 13px;
+  color: var(--gold-dark);
+  border-radius: 6px;
+}
+
 /* Disclaimer Boxes */
 .disclaimer-inline {
   background: rgba(210, 163, 62, 0.1);
