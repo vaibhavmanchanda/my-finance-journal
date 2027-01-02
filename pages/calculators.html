@@ -601,6 +601,15 @@
             <span class="c-action">Open Calculator →</span>
           </div>
 
+          <a class="chooser-card live" href="./fire-calculator.html" style="text-decoration:none;">
+            <div>
+              <span class="c-badge live">Live</span>
+              <h3>FIRE Stress-Test</h3>
+              <p>Test whether a hypothetical corpus lasts through age 90 across inflation, healthcare, and market swings.</p>
+            </div>
+            <span class="c-action">Open Calculator →</span>
+          </a>
+
           <div class="chooser-card soon" onclick="openById('term')">
             <div>
               <span class="c-badge soon">Coming Soon</span>
@@ -636,21 +645,15 @@
             </div>
             <span class="c-action">Preview Status →</span>
           </div>
-
-          <a class="chooser-card live" href="./fire-calculator.html" style="text-decoration:none;">
-            <div>
-              <span class="c-badge live">Live</span>
-              <h3>FIRE Stress-Test</h3>
-              <p>Test whether a hypothetical corpus lasts through age 90 across inflation, healthcare, and market swings.</p>
-            </div>
-            <span class="c-action">Open Calculator →</span>
-          </a>
         </div>
       </div>
 
       <!-- ==================== TAB 1: EMERGENCY FUND (LIVE) ==================== -->
       <div id="tab-emergency" class="tab-pane">
-        <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
+        <div class="calc-top-bar">
+          <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
+          <button class="reset-btn" type="button" onclick="resetEmergencyInputs()" title="Clear manual inputs, keep assumptions">↺ Reset inputs</button>
+        </div>
         <div class="goal-card">
           <strong>Goal:</strong> Estimate how much accessible cash protects you from debt or selling investments during a surprise.
         </div>
@@ -916,6 +919,17 @@
 
     function jumpToEmergency() {
       openById("emergency");
+    }
+
+    function resetEmergencyInputs() {
+      document.getElementById("essentialSpend").value = "";
+      document.getElementById("currentLiquid").value = "";
+      document.getElementById("monthlySaving").value = "";
+      document.getElementById("singleEarner").checked = false;
+      document.getElementById("unstableIncome").checked = false;
+      document.getElementById("dependantCount").value = "0";
+      document.getElementById("hasInsurance").checked = true;
+      calculate();
     }
 
     // Open specific calculator if linked via URL hash (e.g. calculators.html#emergency);
