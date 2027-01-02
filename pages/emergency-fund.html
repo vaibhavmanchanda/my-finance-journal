@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Fund Size - My Finance Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <style>
+    .calc-hero {
+      background: radial-gradient(circle at 50% 35%, #5E6652 0%, #3F4639 58%, #2B3026 100%);
+      color: var(--bg);
+      text-align: center;
+      padding: 36px 24px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .calc-hero h1 { font-size: clamp(24px, 3.2vw, 32px); font-weight: 600; margin-bottom: 4px; }
+    .calc-hero p { font-size: 14.5px; color: rgba(245, 247, 250, 0.88); max-width: 620px; margin: 0 auto; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 14px;
+      color: var(--olive-deep);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+    .calc-shell {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .panel-head-row h2 { margin-bottom: 0; }
+    .panel h2 { font-size: 22px; color: var(--olive-deep); margin-bottom: 4px; }
+    .panel-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+
+    .mode-toggle {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.28s ease, color 0.28s ease;
+    }
+    .mode-btn.active { background: var(--olive-deep); color: var(--bg); }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .field .hint {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .input-wrap:focus-within { border-color: var(--olive-deep); background: var(--white); }
+    .input-prefix {
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      background: rgba(63, 70, 57, 0.04);
+    }
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .adv-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, margin-top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .adv-collapse.open { grid-template-rows: 1fr; opacity: 1; margin-top: 18px; }
+    .adv-collapse-inner { overflow: hidden; padding-top: 0; transition: padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    .adv-collapse.open .adv-collapse-inner { padding-top: 22px; border-top: 1px solid var(--border); }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-fade-in { animation: fadeSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .adv-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      margin-bottom: 16px;
+    }
+    .adv-checks { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 6px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 70px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+    .toggle-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .toggle-desc.indent { padding-left: 27px; }
+    .toggle-row label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--olive-deep);
+      cursor: pointer;
+    }
+    .tick-tag { font-size: 11.5px; font-weight: 600; color: var(--gold-dark); white-space: nowrap; }
+    .dep-input { display: flex; align-items: center; gap: 8px; }
+    .dep-input input {
+      width: 56px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      background: var(--status-error-bg);
+      border-left: 3px solid var(--status-error-border);
+      color: var(--status-error-text);
+      font-size: 13px;
+    }
+    .error-msg.show { display: block; }
+
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .cmp-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--olive-muted);
+      border-radius: 6px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .cmp-card.base {
+      border-top-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 3px 12px rgba(45, 50, 40, 0.08);
+    }
+    .cmp-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      margin-bottom: 2px;
+    }
+    .cmp-months { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .cmp-target {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--olive-deep);
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cmp-mini-bar {
+      height: 7px;
+      background: var(--grid-line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .cmp-mini-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .cmp-pct { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .cmp-detail {
+      font-size: 12.5px;
+      color: var(--ink);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .status-met { color: var(--status-ok); font-weight: 600; }
+    .status-gap { color: var(--ink); font-weight: 600; }
+    .status-na { color: var(--muted); font-style: italic; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--bg);
+      border-top: 2.5px solid var(--gold);
+      border-radius: 6px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .kpi small {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi strong {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 20px;
+      color: var(--olive-deep);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+    .progress-track { height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--olive-deep); border-radius: 999px; transition: width 0.25s ease; }
+
+    .breakdown-box {
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .breakdown-box > strong { font-size: 14px; color: var(--olive-deep); }
+    .bd-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-top: 8px; align-items: stretch; }
+    .bd-split > div { display: flex; flex-direction: column; }
+    .bd-group-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+    }
+    .bd-list { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .bd-list li { display: flex; justify-content: space-between; gap: 8px; }
+    .bd-list li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bd-list li.bd-total {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      color: var(--olive-deep);
+      font-weight: 600;
+    }
+    .bd-note {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chart-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .chart-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--olive-deep);
+      margin-bottom: 10px;
+    }
+    .chart-title span { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+    .svg-chart { width: 100%; height: 155px; display: block; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--olive-deep);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 880px) {
+      .calc-shell, .compare-grid, .kpi-grid, .bd-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="utility-bar">
+    <span>My Finance Journal &nbsp;|&nbsp; Educational Use Only</span>
+    <span>India (₹) &nbsp;•&nbsp; Not SEBI-Registered</span>
+  </div>
+
+  <nav class="navbar">
+    <a class="brand" href="./index.html">
+      <img class="brand-icon" src="../assets/logo-icon.svg" alt="My Finance Journal logo" />
+      <div class="brand-text">
+        <span class="brand-my">MY</span>
+        <span class="brand-name">Finance Journal</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="./index.html">Home</a>
+      <a class="active" href="./calculators.html">Calculators</a>
+      <a href="#blog" class="deferred" title="Coming later">Blog</a>
+      <a href="./about.html">About</a>
+    </div>
+  </nav>
+
+  <header class="calc-hero">
+    <h1>Emergency Fund Size</h1>
+    <p>Estimate how much accessible cash protects you from debt or selling investments during a surprise.</p>
+  </header>
+
+  <main class="section section-soft" style="padding-top: 32px;">
+    <div class="container">
+      <div class="calc-top-bar">
+        <a class="back-btn" href="./calculators.html">← Back to all calculators</a>
+        <button class="reset-btn" type="button" onclick="resetEmergencyInputs()" title="Clear manual inputs, keep assumptions">↺ Reset inputs</button>
+      </div>
+
+      <div class="calc-shell">
+        <section class="panel">
+          <div class="panel-head-row">
+            <h2>Emergency Fund Size</h2>
+            <div class="mode-toggle" role="group" aria-label="Calculator mode">
+              <button id="btn-simple" class="mode-btn active" onclick="setMode('simple')">Simple</button>
+              <button id="btn-advanced" class="mode-btn" onclick="setMode('advanced')">Advanced</button>
+            </div>
+          </div>
+          <p class="panel-sub">All numbers are in today's rupees. Change any value to update the result right away.</p>
+
+          <div class="field">
+            <label for="essentialSpend">Essential monthly spend</label>
+            <span class="hint">Rent or EMI, groceries, utilities, school fees, insurance premiums</span>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input id="essentialSpend" class="inr-input" type="text" inputmode="numeric" value="65,000" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="currentLiquid">Current liquid money set aside</label>
+            <span class="hint">Cash you can reach quickly without penalty (savings account, FD, etc.)</span>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input id="currentLiquid" class="inr-input" type="text" inputmode="numeric" value="3,00,000" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="monthlySaving">Monthly saving toward this fund <span style="font-weight: 400; color: var(--muted);">(optional)</span></label>
+            <span class="hint">Leave blank or 0 if you only want to see the target amount</span>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input id="monthlySaving" class="inr-input" type="text" inputmode="numeric" value="25,000" />
+            </div>
+          </div>
+
+          <div id="advanced-fields" class="adv-collapse">
+            <div class="adv-collapse-inner">
+              <div class="adv-title">Customize your cushion (starts at 6 months)</div>
+
+              <div class="adv-checks">
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <label><input id="singleEarner" type="checkbox" checked /> Single earner</label>
+                    <span class="toggle-desc indent">Only one income covers household bills.</span>
+                  </div>
+                  <span class="tick-tag">+3 mo</span>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <label><input id="unstableIncome" type="checkbox" /> Unstable income</label>
+                    <span class="toggle-desc indent">Freelance, commission, or variable pay.</span>
+                  </div>
+                  <span class="tick-tag">+3 mo</span>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <label for="dependantCount">Number of dependants</label>
+                    <span class="toggle-desc">Family members relying on your income.</span>
+                  </div>
+                  <div class="dep-input">
+                    <input id="dependantCount" type="number" min="0" max="10" step="1" value="1" />
+                    <span class="tick-tag">+3 mo each (max 9)</span>
+                  </div>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <label><input id="hasInsurance" type="checkbox" checked /> Covered by health insurance</label>
+                    <span class="toggle-desc indent">Personal policy beyond just employer cover.</span>
+                  </div>
+                  <span id="insuranceTag" class="tick-tag">Base ₹1 L buffer only</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="errorBox" class="error-msg"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Your Estimate</h2>
+          <p id="resultSub" class="panel-sub">Three simple runway options side by side.</p>
+
+          <div id="output-simple">
+            <div class="compare-grid" id="compareGrid"></div>
+            <div class="assumptions-box">
+              <div class="assumptions-title">Assumptions used</div>
+              <div class="assumptions-pills">
+                <span><strong>6 mo:</strong> Dual earner, stable pay</span>
+                <span><strong>9 mo:</strong> Balanced start</span>
+                <span><strong>12 mo:</strong> Single earner / dependants</span>
+              </div>
+              <div style="color: var(--muted); margin-bottom: 6px;">Essential spend only (no medical buffer yet), 0% interest while saving.</div>
+              <div class="assumptions-foot">
+                <button class="link-btn" onclick="setMode('advanced')">Switch to Advanced</button> to add a medical buffer or customize.
+              </div>
+            </div>
+          </div>
+
+          <div id="output-advanced" class="hidden">
+            <div class="kpi-grid">
+              <div class="kpi"><small>Target Cushion</small><strong id="advTarget">₹0</strong></div>
+              <div class="kpi"><small id="advGapLabel">Gap Left</small><strong id="advGap">₹0</strong></div>
+              <div class="kpi"><small>Time to Fill</small><strong id="advTime">-</strong></div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span id="progressLabel">Funded so far</span>
+                <strong id="progressPct">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-box">
+              <strong>How this target is built</strong>
+              <div id="breakdownList"></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">Projected path to target <span id="advChartSub">0% interest assumption</span></div>
+              <svg id="advChart" class="svg-chart" viewBox="0 0 420 155" preserveAspectRatio="none" aria-label="Projected emergency fund growth chart"></svg>
+            </div>
+
+            <div class="assumptions-box">
+              <div class="assumptions-title">Assumptions used</div>
+              <ul class="assumptions-list">
+                <li><strong>Runway:</strong> 6 mo base + ticks (dependants capped at 9 mo extra).</li>
+                <li><strong>Medical:</strong> ₹1L base always; uninsured adds ₹1L/person (max ₹3L extra).</li>
+                <li><strong>Return:</strong> 0% assumed while saving for a conservative timeline.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="disclaimer-full">
+        <strong>Educational estimate only.</strong> Results depend entirely on the hypothetical numbers you enter. This is not financial or investment advice.
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-text" style="margin-bottom: 10px;">
+          <span class="brand-my" style="color: var(--gold);">MY</span>
+          <span class="brand-name" style="color: var(--bg);">Finance Journal</span>
+        </div>
+        <p style="font-size: 13.5px; max-width: 320px;">A calm personal learning log and calculator set, built around simplicity, margin of safety, and Indian context.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./calculators.html">Calculators</a></li>
+          <li><span style="opacity: 0.55;">Blog (Coming Later)</span></li>
+          <li><a href="./about.html">About &amp; Disclaimer</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Calculators</h4>
+        <ul>
+          <li><a href="./emergency-fund.html">Emergency Fund Size</a></li>
+          <li><a href="./fire-calculator.html">FIRE Stress-Test</a></li>
+          <li>Term Insurance (Soon)</li>
+          <li>Post-Job Cost, Rent vs Buy &amp; Bad-Timing (Soon)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">
+      <strong>Disclaimer:</strong> My Finance Journal is a personal learning blog. The creator is not a SEBI-registered Investment Advisor or Research Analyst. Everything here is for educational purposes only and does not constitute investment advice.
+      <a href="./about.html#disclaimer">Read more</a>
+    </div>
+    <div class="footer-copy">© 2027 My Finance Journal.</div>
+  </footer>
+
+  <script>
+    let currentMode = "simple";
+
+    function formatINR(amount) {
+      return "₹" + Math.round(amount).toLocaleString("en-IN");
+    }
+
+    function formatShortINR(amount) {
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return "₹" + (amount / 10000000).toFixed(2) + " Cr";
+      if (abs >= 100000) return "₹" + (amount / 100000).toFixed(2) + " L";
+      return formatINR(amount);
+    }
+
+    function formatDuration(months) {
+      if (months <= 0) return "0 months";
+      if (months < 12) return months + (months === 1 ? " month" : " months");
+      const yrs = Math.floor(months / 12);
+      const rem = months % 12;
+      const yText = yrs + (yrs === 1 ? " yr" : " yrs");
+      return rem === 0 ? yText : yText + " " + rem + " mo";
+    }
+
+    function readNum(id) {
+      const raw = document.getElementById(id).value.replace(/,/g, "").trim();
+      if (raw === "" || raw === "-") return 0;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatInrInput(el) {
+      const raw = el.value.replace(/,/g, "").trim();
+      if (raw === "" || raw === "-") return;
+      const num = Number(raw);
+      if (Number.isNaN(num)) return;
+      const sign = num < 0 ? "-" : "";
+      el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function resetEmergencyInputs() {
+      document.getElementById("essentialSpend").value = "";
+      document.getElementById("currentLiquid").value = "";
+      document.getElementById("monthlySaving").value = "";
+      document.getElementById("singleEarner").checked = false;
+      document.getElementById("unstableIncome").checked = false;
+      document.getElementById("dependantCount").value = "0";
+      document.getElementById("hasInsurance").checked = true;
+      calculate();
+    }
+
+    function setMode(mode) {
+      if (currentMode === mode) return;
+      currentMode = mode;
+      document.getElementById("btn-simple").classList.toggle("active", mode === "simple");
+      document.getElementById("btn-advanced").classList.toggle("active", mode === "advanced");
+      document.getElementById("advanced-fields").classList.toggle("open", mode === "advanced");
+
+      const outSimple = document.getElementById("output-simple");
+      const outAdv = document.getElementById("output-advanced");
+      const targetOut = mode === "advanced" ? outAdv : outSimple;
+      const otherOut = mode === "advanced" ? outSimple : outAdv;
+
+      otherOut.classList.add("hidden");
+      otherOut.classList.remove("panel-fade-in");
+      targetOut.classList.remove("hidden");
+      void targetOut.offsetWidth;
+      targetOut.classList.add("panel-fade-in");
+
+      document.getElementById("resultSub").textContent =
+        mode === "simple"
+          ? "Three simple runway options side by side."
+          : "Custom target built from your inputs on the left.";
+      calculate();
+    }
+
+    function calculate() {
+      const spend = readNum("essentialSpend");
+      const liquid = readNum("currentLiquid");
+      const saving = readNum("monthlySaving");
+      const depCountRaw = readNum("dependantCount");
+      const depCount = Math.floor(depCountRaw);
+      const errorBox = document.getElementById("errorBox");
+
+      if (spend < 0 || liquid < 0 || saving < 0 || depCountRaw < 0) {
+        errorBox.textContent = "Please enter zero or positive numbers only.";
+        errorBox.classList.add("show");
+        return;
+      }
+      errorBox.classList.remove("show");
+
+      const scenarios = [
+        { label: "Optimistic", months: 6, cls: "" },
+        { label: "Base", months: 9, cls: "base" },
+        { label: "Conservative", months: 12, cls: "" }
+      ];
+      document.getElementById("compareGrid").innerHTML = scenarios.map(s => {
+        const target = s.months * spend;
+        const gap = Math.max(0, target - liquid);
+        const pct = target > 0 ? Math.min(100, Math.round((liquid / target) * 100)) : 0;
+        const barColor = gap === 0 ? "var(--status-ok)" : (s.cls === "base" ? "var(--gold)" : "var(--olive-deep)");
+        let detail = "";
+        if (target === 0) {
+          detail = `<span class="status-na">Enter monthly spend</span>`;
+        } else if (gap === 0) {
+          detail = `<span class="status-met">Goal met</span><br/>Surplus: ${formatShortINR(liquid - target)}`;
+        } else if (saving <= 0) {
+          detail = `<span class="status-gap">Gap: ${formatShortINR(gap)}</span><br/><span class="status-na">Not reachable at ₹0/mo</span>`;
+        } else {
+          detail = `<span class="status-gap">Gap: ${formatShortINR(gap)}</span><br/>Fill in ~${formatDuration(Math.ceil(gap / saving))}`;
+        }
+        return `
+          <div class="cmp-card ${s.cls}">
+            <div class="cmp-label">${s.label}</div>
+            <div class="cmp-months">${s.months} months</div>
+            <div class="cmp-target">${formatShortINR(target)}</div>
+            <div class="cmp-mini-bar">
+              <div class="cmp-mini-fill" style="width:${pct}%; background:${barColor};"></div>
+            </div>
+            <div class="cmp-pct">${pct}% funded</div>
+            <div class="cmp-detail">${detail}</div>
+          </div>
+        `;
+      }).join("");
+
+      const baseMonths = 6;
+      const singleOn = document.getElementById("singleEarner").checked;
+      const unstableOn = document.getElementById("unstableIncome").checked;
+      const hasInsurance = document.getElementById("hasInsurance").checked;
+      const depMonths = Math.min(9, depCount * 3);
+
+      const baseMedical = 100000;
+      const uninsuredExtra = hasInsurance ? 0 : Math.min(300000, (1 + depCount) * 100000);
+      const medical = baseMedical + uninsuredExtra;
+      document.getElementById("insuranceTag").textContent =
+        hasInsurance ? "Base ₹1 L buffer only" : `+${formatShortINR(uninsuredExtra)} extra (max ₹3 L)`;
+
+      const totalMonths = baseMonths + (singleOn ? 3 : 0) + (unstableOn ? 3 : 0) + depMonths;
+      const expensePart = totalMonths * spend;
+      const target = expensePart + medical;
+      const gap = Math.max(0, target - liquid);
+      const surplus = Math.max(0, liquid - target);
+
+      document.getElementById("advTarget").textContent = formatShortINR(target);
+      if (target > 0 && gap === 0) {
+        document.getElementById("advGapLabel").textContent = "Surplus";
+        document.getElementById("advGap").textContent = formatShortINR(surplus);
+        document.getElementById("advTime").textContent = "Goal met";
+      } else {
+        document.getElementById("advGapLabel").textContent = "Gap Left";
+        document.getElementById("advGap").textContent = formatShortINR(gap);
+        if (target === 0) document.getElementById("advTime").textContent = "-";
+        else if (saving <= 0) document.getElementById("advTime").textContent = "Not reachable";
+        else document.getElementById("advTime").textContent = formatDuration(Math.ceil(gap / saving));
+      }
+
+      const pct = target > 0 ? Math.min(100, Math.round((liquid / target) * 100)) : 0;
+      document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("progressLabel").textContent = `${formatINR(liquid)} saved of ${formatINR(target)}`;
+      document.getElementById("progressFill").style.width = pct + "%";
+
+      const monthRows = [
+        [`Base runway`, `6 mo`, false],
+        [`Single earner`, singleOn ? `+3 mo` : `0 mo`, !singleOn],
+        [`Unstable income`, unstableOn ? `+3 mo` : `0 mo`, !unstableOn],
+        [
+          depCount > 3 ? `Dependants (${depCount}, cap)` : `Dependants (${depCount})`,
+          depCount > 0 ? `+${depMonths} mo` : `0 mo`,
+          depCount === 0
+        ]
+      ];
+      const uninsuredCapped = !hasInsurance && (1 + depCount) * 100000 > 300000;
+      const amountRows = [
+        [`Expenses (${totalMonths} mo)`, formatINR(expensePart), false],
+        [`Base medical buffer`, formatINR(baseMedical), false],
+        [
+          uninsuredCapped ? `Uninsured extra (cap)` : `Uninsured extra`,
+          hasInsurance ? `₹0` : `+${formatINR(uninsuredExtra)}`,
+          hasInsurance
+        ]
+      ];
+
+      document.getElementById("breakdownList").innerHTML = `
+        <div class="bd-split">
+          <div>
+            <div class="bd-group-title">Runway (Months)</div>
+            <ul class="bd-list">
+              ${monthRows.map(([k, v, muted]) =>
+                `<li style="${muted ? 'color: var(--muted); opacity: 0.7;' : ''}"><span>${k}</span><strong>${v}</strong></li>`
+              ).join("")}
+              <li class="bd-total"><span>Total runway</span><strong>${totalMonths} mo</strong></li>
+            </ul>
+          </div>
+          <div>
+            <div class="bd-group-title">Amount (₹)</div>
+            <ul class="bd-list">
+              ${amountRows.map(([k, v, muted]) =>
+                `<li style="${muted ? 'color: var(--muted); opacity: 0.7;' : ''}"><span>${k}</span><strong>${v}</strong></li>`
+              ).join("")}
+              <li class="bd-total"><span>Target cushion</span><strong>${formatINR(target)}</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="bd-note">${hasInsurance ? '₹1L base buffer kept for deductibles and non-covered costs.' : 'Starter buffer only (capped at ₹4L total) - cash cannot replace health insurance.'}</div>
+      `;
+
+      drawAdvChart(liquid, target, saving);
+    }
+
+    function drawAdvChart(liquid, target, saving) {
+      const svg = document.getElementById("advChart");
+      const sub = document.getElementById("advChartSub");
+      const W = 420, H = 155, padL = 52, padR = 16, padT = 18, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (target <= 0) {
+        sub.textContent = "Enter monthly spend";
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="12" font-family="Source Sans 3, sans-serif">Enter essential monthly spend to see your path</text>`;
+        return;
+      }
+
+      const gap = Math.max(0, target - liquid);
+      const monthsNeeded = gap === 0 ? 12 : (saving > 0 ? Math.ceil(gap / saving) : 12);
+      const totalMonths = Math.max(6, Math.min(monthsNeeded, 120));
+      const yMax = Math.max(target, liquid) * 1.12;
+
+      const xPos = m => padL + (m / totalMonths) * plotW;
+      const yPos = v => padT + plotH - (v / yMax) * plotH;
+
+      const startY = yPos(liquid);
+      const endVal = saving > 0 ? Math.min(target, liquid + saving * totalMonths) : liquid;
+      const targetY = yPos(target);
+
+      const lineEndM = gap === 0 ? 0 : (saving > 0 ? Math.min(totalMonths, monthsNeeded) : totalMonths);
+      const reachX = xPos(lineEndM);
+      const reachY = yPos(gap === 0 ? liquid : endVal);
+
+      if (gap === 0) sub.textContent = "Target already reached";
+      else if (saving <= 0) sub.textContent = "Add monthly saving to see climb";
+      else if (monthsNeeded > 120) sub.textContent = "Showing first 10 years";
+      else sub.textContent = `Reaches target in ~${formatDuration(monthsNeeded)}`;
+
+      const areaPath = gap === 0
+        ? `M ${padL},${startY} L ${padL + plotW},${startY} L ${padL + plotW},${padT + plotH} L ${padL},${padT + plotH} Z`
+        : `M ${padL},${startY} L ${reachX},${reachY} L ${reachX},${padT + plotH} L ${padL},${padT + plotH} Z`;
+
+      const linePath = gap === 0
+        ? `M ${padL},${startY} L ${padL + plotW},${startY}`
+        : `M ${padL},${startY} L ${reachX},${reachY}`;
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"/>
+        <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="${padL - 6}" y="${targetY + 4}" text-anchor="end" fill="var(--gold-dark)" font-size="10" font-weight="600" font-family="Source Sans 3, sans-serif">Target</text>
+        <text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="Source Sans 3, sans-serif">₹0</text>
+        <path d="${areaPath}" fill="var(--olive-deep)" fill-opacity="0.14"/>
+        <path d="${linePath}" fill="none" stroke="var(--olive-deep)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="${padL}" cy="${startY}" r="4" fill="var(--olive-muted)"/>
+        <circle cx="${gap === 0 ? padL + plotW : reachX}" cy="${gap === 0 ? startY : reachY}" r="4.5" fill="var(--gold)" stroke="var(--olive-deep)" stroke-width="1.5"/>
+        <text x="${padL}" y="${H - 7}" text-anchor="start" fill="var(--muted)" font-size="10.5" font-family="Source Sans 3, sans-serif">Today</text>
+        <text x="${W - padR}" y="${H - 7}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="Source Sans 3, sans-serif">${formatDuration(totalMonths)}</text>
+      `;
+    }
+
+    document.querySelectorAll(".inr-input").forEach(el => {
+      formatInrInput(el);
+      el.addEventListener("blur", () => formatInrInput(el));
+      el.addEventListener("input", () => {
+        const clean = el.value.replace(/[^0-9.-]/g, "");
+        if (clean !== "" && clean !== "-") {
+          const num = Number(clean);
+          if (!Number.isNaN(num)) {
+            const sign = clean.startsWith("-") ? "-" : "";
+            el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          }
+        }
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("input:not(.inr-input)").forEach(el => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
