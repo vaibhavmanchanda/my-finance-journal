@@ -421,7 +421,7 @@
             <span class="hint">Rent or EMI, groceries, utilities, school fees, insurance premiums</span>
             <div class="input-wrap">
               <span class="input-prefix">₹</span>
-              <input id="essentialSpend" class="inr-input" type="text" inputmode="numeric" value="65,000" />
+              <input id="essentialSpend" class="inr-input" type="text" inputmode="numeric" placeholder="e.g. 65,000" value="" />
             </div>
           </div>
 
@@ -430,7 +430,7 @@
             <span class="hint">Cash you can reach quickly without penalty (savings account, FD, etc.)</span>
             <div class="input-wrap">
               <span class="input-prefix">₹</span>
-              <input id="currentLiquid" class="inr-input" type="text" inputmode="numeric" value="3,00,000" />
+              <input id="currentLiquid" class="inr-input" type="text" inputmode="numeric" placeholder="0" value="" />
             </div>
           </div>
 
@@ -439,7 +439,7 @@
             <span class="hint">Leave blank or 0 if you only want to see the target amount</span>
             <div class="input-wrap">
               <span class="input-prefix">₹</span>
-              <input id="monthlySaving" class="inr-input" type="text" inputmode="numeric" value="25,000" />
+              <input id="monthlySaving" class="inr-input" type="text" inputmode="numeric" placeholder="0" value="" />
             </div>
           </div>
 
@@ -450,7 +450,7 @@
               <div class="adv-checks">
                 <div class="toggle-row">
                   <div class="toggle-info">
-                    <label><input id="singleEarner" type="checkbox" checked /> Single earner</label>
+                    <label><input id="singleEarner" type="checkbox" /> Single earner</label>
                     <span class="toggle-desc indent">Only one income covers household bills.</span>
                   </div>
                   <span class="tick-tag">+3 mo</span>
@@ -470,7 +470,7 @@
                     <span class="toggle-desc">Family members relying on your income.</span>
                   </div>
                   <div class="dep-input">
-                    <input id="dependantCount" type="number" min="0" max="10" step="1" value="1" />
+                    <input id="dependantCount" type="number" min="0" max="10" step="1" value="0" />
                     <span class="tick-tag">+3 mo each (max 9)</span>
                   </div>
                 </div>
