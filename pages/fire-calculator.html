@@ -1,0 +1,1717 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIRE Stress-Test - My Finance Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <style>
+    .sample-banner {
+      background: #1F231C;
+      color: var(--bg);
+      padding: 9px 24px;
+      font-size: 13px;
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+    }
+    .sample-banner strong { color: var(--gold); text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; margin-right: 8px; }
+
+    .calc-hero {
+      background: radial-gradient(circle at 50% 35%, #5E6652 0%, #3F4639 58%, #2B3026 100%);
+      color: var(--bg);
+      text-align: center;
+      padding: 36px 24px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .calc-hero h1 { font-size: clamp(24px, 3.2vw, 32px); font-weight: 600; margin-bottom: 4px; }
+    .calc-hero p { font-size: 14.5px; color: rgba(245, 247, 250, 0.88); max-width: 620px; margin: 0 auto; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 14px;
+      color: var(--olive-deep);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 16px;
+    }
+    .back-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+    .goal-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--gold);
+      border-radius: 6px;
+      padding: 15px 22px;
+      font-size: 16px;
+      color: var(--olive-dark);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+    .goal-card strong { color: var(--olive-deep); font-weight: 700; margin-right: 4px; }
+
+    .calc-shell {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .panel-head-row h2 { margin-bottom: 0; }
+    .panel h2 { font-size: 22px; color: var(--olive-deep); margin-bottom: 4px; }
+    .panel-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+
+    .mode-toggle {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .mode-btn.active { background: var(--olive-deep); color: var(--bg); }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .field-grid-2 .field {
+      display: flex;
+      flex-direction: column;
+    }
+    .field-grid-2 .field .input-wrap {
+      margin-top: auto;
+    }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .field .hint {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .input-wrap:focus-within { border-color: var(--olive-deep); background: var(--white); }
+    .input-unit {
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(63, 70, 57, 0.04);
+      white-space: nowrap;
+    }
+    .input-unit.left { border-right: 1px solid var(--border); }
+    .input-unit.right { border-left: 1px solid var(--border); }
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+
+    .alloc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .blended-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .blended-box strong { color: var(--olive-deep); }
+    .panel .assumptions-box { margin-top: auto; }
+    .mc-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--olive-deep);
+      border-radius: 6px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .mc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mc-title { font-size: 13px; font-weight: 700; color: var(--olive-deep); }
+    .mc-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .mc-stat {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .mc-stat small {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .mc-stat strong {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 18px;
+      color: var(--olive-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    .mc-stat strong.status-ok { color: var(--status-ok); }
+    .mc-stat strong.status-warn { color: var(--status-warn); }
+    .mc-stat strong.status-mid { color: var(--gold-dark); }
+    .mc-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .sens-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .sens-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--olive-deep);
+      margin-bottom: 8px;
+    }
+    .sens-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #E6EBEF;
+    }
+    .sens-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .sens-row span { color: var(--muted); }
+    .sens-row strong { color: var(--olive-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .retire-split {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .retire-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .retire-chip small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .retire-chip strong {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16px;
+      color: var(--olive-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--olive-deep);
+      cursor: pointer;
+    }
+
+    /* Smooth accordion animation for Advanced inputs */
+    .adv-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, margin-top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .adv-collapse.open { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
+    .adv-collapse-inner { overflow: hidden; padding-top: 0; transition: padding-top 0.42s ease; }
+    .adv-collapse.open .adv-collapse-inner { padding-top: 18px; border-top: 1px solid var(--border); }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-fade-in { animation: fadeSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .adv-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      margin-bottom: 12px;
+    }
+    .scenario-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sc-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sc-btn.active {
+      background: var(--olive-deep);
+      color: var(--bg);
+      border-color: var(--olive-deep);
+    }
+
+    .oneoff-wrap {
+      margin-bottom: 14px;
+      padding: 12px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .oneoff-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .oneoff-head label { font-size: 13px; font-weight: 600; color: var(--ink); margin: 0; }
+    .oneoff-count { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .oneoff-list { display: grid; gap: 8px; margin-top: 8px; }
+    .oneoff-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 78px 28px;
+      gap: 7px;
+      align-items: center;
+    }
+    .oneoff-row .input-wrap input { padding: 7px 8px; font-size: 13px; }
+    .oneoff-row .input-unit { padding: 7px 7px; font-size: 12px; }
+    .oneoff-label-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .oneoff-label-input:focus { border-color: var(--olive-deep); }
+    .oneoff-del {
+      width: 28px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--white);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .oneoff-del:hover { color: var(--status-warn); border-color: var(--status-warn); }
+    .add-oneoff-btn {
+      margin-top: 9px;
+      background: none;
+      border: none;
+      color: var(--olive-deep);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+    .add-oneoff-btn:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }
+
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      background: var(--status-error-bg);
+      border-left: 3px solid var(--status-error-border);
+      color: var(--status-error-text);
+      font-size: 13px;
+    }
+    .error-msg.show { display: block; }
+
+    /* Simple mode 3-column tiles */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .cmp-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--olive-muted);
+      border-radius: 6px;
+      padding: 13px 12px;
+      text-align: center;
+    }
+    .cmp-card.base {
+      border-top-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 3px 12px rgba(45, 50, 40, 0.08);
+    }
+    .cmp-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      margin-bottom: 4px;
+    }
+    .cmp-ready {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--olive-deep);
+      line-height: 1.15;
+    }
+    /* Single clean Simple-mode hero result card */
+    .simple-hero-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .simple-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .simple-ready-big {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--olive-deep);
+      line-height: 1.1;
+    }
+    .simple-ready-big span {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+    .simple-status-pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1px solid var(--border);
+    }
+    .simple-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .simple-metric small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .simple-metric strong {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 18px;
+      color: var(--olive-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    .simple-ready-big.status-warn { color: var(--status-warn); }
+    .simple-ready-big.status-ok { color: var(--status-ok); }
+    .simple-bar-track {
+      height: 9px;
+      background: var(--grid-line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .simple-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .simple-bar-fill.is-ok { background: var(--olive-deep); }
+    .simple-bar-fill.is-base-ok { background: var(--gold); }
+    .simple-bar-fill.is-warn { background: var(--status-warn); }
+    .status-ok { color: var(--status-ok); font-weight: 600; }
+    .status-warn { color: var(--status-warn); font-weight: 600; }
+
+    /* Advanced KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--bg);
+      border-top: 2.5px solid var(--gold);
+      border-radius: 6px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .kpi small {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi strong {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 19px;
+      color: var(--olive-deep);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Live chart */
+    .chart-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .chart-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--olive-deep);
+      margin-bottom: 10px;
+    }
+    .legend { display: flex; gap: 12px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+    .legend i {
+      display: inline-block;
+      width: 10px;
+      height: 3px;
+      vertical-align: middle;
+      margin-right: 4px;
+      border-radius: 2px;
+    }
+    .svg-chart { width: 100%; height: 220px; display: block; }
+
+    /* Scenario summary mini table */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .mini-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-dark);
+      padding: 7px 8px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .mini-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #EAEFF2;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-table tr.active-row { background: rgba(210, 163, 62, 0.08); font-weight: 600; }
+
+    .cpi-note {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(210, 163, 62, 0.45);
+      color: var(--olive-deep);
+      font-size: 12px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--olive-deep);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 900px) {
+      .calc-shell, .compare-grid, .kpi-grid, .field-grid-2, .oneoff-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="utility-bar">
+    <span>My Finance Journal &nbsp;|&nbsp; Educational Use Only</span>
+    <span>India (₹) &nbsp;•&nbsp; Not SEBI-Registered</span>
+  </div>
+  <nav class="navbar">
+    <a class="brand" href="./index.html">
+      <img class="brand-icon" src="../assets/logo-icon.svg" alt="My Finance Journal logo" />
+      <div class="brand-text">
+        <span class="brand-my">MY</span>
+        <span class="brand-name">Finance Journal</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="./index.html">Home</a>
+      <a class="active" href="./calculators.html">Calculators</a>
+      <a href="#" class="deferred">Blog</a>
+      <a href="./about.html">About</a>
+    </div>
+  </nav>
+
+  <header class="calc-hero">
+    <h1>Calculators</h1>
+    <p>Simple, transparent tools to test hypothetical numbers.</p>
+  </header>
+
+  <main class="section section-soft" style="padding-top: 32px;">
+    <div class="container">
+      <a class="back-btn" href="./calculators.html">← Back to all calculators</a>
+
+      <div class="goal-card">
+        <strong>Goal:</strong> Estimate how much you need to retire and check whether your money lasts through age 90 across inflation and healthcare.
+      </div>
+
+      <div class="calc-shell">
+        <!-- LEFT: INPUTS -->
+        <section class="panel">
+          <div class="panel-head-row">
+            <h2>FIRE Stress-Test</h2>
+            <div class="mode-toggle" role="group" aria-label="Calculator mode">
+              <button id="btn-simple" class="mode-btn active" onclick="setMode('simple')">Simple</button>
+              <button id="btn-advanced" class="mode-btn" onclick="setMode('advanced')">Advanced</button>
+            </div>
+          </div>
+          <p class="panel-sub">All rupee amounts are in today's money. Rates are placeholders, not forecasts.</p>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="currentAge">Current age</label>
+              <div class="input-wrap">
+                <input id="currentAge" type="number" min="18" max="85" value="32" />
+                <span class="input-unit right">yrs</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="retireAge">Target retire age</label>
+              <div class="input-wrap">
+                <input id="retireAge" type="number" min="20" max="89" value="50" />
+                <span class="input-unit right">yrs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="accessibleCorpus">Accessible corpus</label>
+              <span class="hint">Equity, MF, FD, liquid</span>
+              <div class="input-wrap">
+                <span class="input-unit left">₹</span>
+                <input id="accessibleCorpus" class="inr-input" type="text" inputmode="numeric" value="50,00,000" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="yearlySavings">Yearly savings</label>
+              <span class="hint">Invested until retire age</span>
+              <div class="input-wrap">
+                <span class="input-unit left">₹</span>
+                <input id="yearlySavings" class="inr-input" type="text" inputmode="numeric" value="8,00,000" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="livingExpense">Yearly living expense (today's money)</label>
+            <span class="hint">All regular post-retirement bills except separate healthcare in Advanced</span>
+            <div class="input-wrap">
+              <span class="input-unit left">₹</span>
+              <input id="livingExpense" class="inr-input" type="text" inputmode="numeric" value="12,00,000" />
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="lockedCorpus">Locked corpus (EPF/PPF/NPS)</label>
+              <span class="hint">Assumes unlock age 60</span>
+              <div class="input-wrap">
+                <span class="input-unit left">₹</span>
+                <input id="lockedCorpus" class="inr-input" type="text" inputmode="numeric" value="15,00,000" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="expenseChange">Post-retirement expense change</label>
+              <span class="hint" id="expChangeHint">-20% drop or +15% rise (today's ₹)</span>
+              <div class="input-wrap">
+                <input id="expenseChange" type="number" min="-80" max="200" step="5" value="0" />
+                <span class="input-unit right">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="postIncome">Post-FIRE income (today/yr)</label>
+              <span class="hint">Rent, part-time, consulting</span>
+              <div class="input-wrap">
+                <span class="input-unit left">₹</span>
+                <input id="postIncome" class="inr-input" type="text" inputmode="numeric" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="postIncomeYrs">Income duration</label>
+              <span class="hint">Years after retire age</span>
+              <div class="input-wrap">
+                <input id="postIncomeYrs" type="number" min="0" max="40" value="5" />
+                <span class="input-unit right">yrs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="equityPct">Portfolio equity share</label>
+            <input id="equityPct" type="range" min="0" max="100" step="5" value="60" />
+            <div class="alloc-row">
+              <span>Equity: <strong id="eqLabel">60%</strong></span>
+              <span>Debt: <strong id="debtLabel">40%</strong></span>
+            </div>
+            <div class="blended-box" id="blendedBox"></div>
+            <div class="hint" style="margin-top: 6px; margin-bottom: 0;">
+              Simple mode uses toned-down year-by-year equity swings (outliers trimmed) preserving the scenario CAGR; Advanced adds full Nifty 250-style swings and Monte Carlo.
+            </div>
+          </div>
+
+          <!-- Advanced slide-open section -->
+          <div id="advanced-fields" class="adv-collapse">
+            <div class="adv-collapse-inner">
+              <div class="adv-title">Customize assumptions</div>
+
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="endAge">Plan until age</label>
+                  <div class="input-wrap">
+                    <input id="endAge" type="number" min="50" max="105" value="90" />
+                    <span class="input-unit right">yrs</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="unlockAge">Locked corpus unlock age</label>
+                  <div class="input-wrap">
+                    <input id="unlockAge" type="number" min="30" max="90" value="60" />
+                    <span class="input-unit right">yrs</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="savingsGrowth">Yearly savings growth</label>
+                  <span class="hint">Annual bump in yearly savings</span>
+                  <div class="input-wrap">
+                    <input id="savingsGrowth" type="number" min="0" max="25" step="0.5" value="0" />
+                    <span class="input-unit right">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="healthCost">Health cost top-up (today/yr)</label>
+                  <span class="hint">Extra spend not budgeted in living expense.</span>
+                  <div class="input-wrap">
+                    <span class="input-unit left">₹</span>
+                    <input id="healthCost" class="inr-input" type="text" inputmode="numeric" value="0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="oneoff-wrap">
+                <div class="oneoff-head">
+                  <label>Major one-off expenses (up to 3)</label>
+                  <span id="oneoffCount" class="oneoff-count">1 / 3</span>
+                </div>
+                <span class="hint" style="display:block; font-size:11.5px; color:var(--muted);">Major milestones only - e.g. child education, house, car, wedding (today's ₹).</span>
+                <div id="oneoffList" class="oneoff-list"></div>
+                <button id="addOneoffBtn" type="button" class="add-oneoff-btn" onclick="addOneoffRow()">+ Add another expense</button>
+              </div>
+
+              <div class="adv-title" style="margin-top: 6px; margin-bottom: 10px;">Rates (editable, post-tax)</div>
+              <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); margin-bottom:12px; cursor:pointer;">
+                <input id="useVolatility" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--olive-deep);" />
+                Include Nifty 250-style annual equity swings (sequence risk)
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); margin-bottom:12px; cursor:pointer;">
+                <input id="useGuardrail" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--olive-deep);" />
+                Flexible spending guardrail (trim living spend 15% in down years)
+              </label>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="eqReturn">Equity return</label>
+                  <div class="input-wrap">
+                    <input id="eqReturn" type="number" min="0" max="25" step="0.5" value="10" />
+                    <span class="input-unit right">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="debtReturn">Debt return</label>
+                  <div class="input-wrap">
+                    <input id="debtReturn" type="number" min="0" max="20" step="0.5" value="6.5" />
+                    <span class="input-unit right">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="genInfl">Lifestyle inflation</label>
+                  <span class="hint">Higher than govt CPI</span>
+                  <div class="input-wrap">
+                    <input id="genInfl" type="number" min="0" max="20" step="0.5" value="7" />
+                    <span class="input-unit right">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="healthInfl">Health inflation</label>
+                  <span class="hint">Historically higher than headline CPI</span>
+                  <div class="input-wrap">
+                    <input id="healthInfl" type="number" min="0" max="25" step="0.5" value="10" />
+                    <span class="input-unit right">%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="errorBox" class="error-msg"></div>
+        </section>
+
+        <!-- RIGHT: OUTPUTS -->
+        <section class="panel">
+          <div class="panel-head-row">
+            <h2>Your Estimate</h2>
+            <div class="mode-toggle" role="group" aria-label="Scenario">
+              <button class="mode-btn est-sc-btn" data-sc="conservative" onclick="selectSimpleScenario('conservative')">Conservative</button>
+              <button class="mode-btn est-sc-btn active" data-sc="base" onclick="selectSimpleScenario('base')">Base</button>
+              <button class="mode-btn est-sc-btn" data-sc="optimistic" onclick="selectSimpleScenario('optimistic')">Optimistic</button>
+            </div>
+          </div>
+          <p id="resultSub" class="panel-sub">Base scenario (7% lifestyle inflation, end age 90).</p>
+
+          <!-- SIMPLE OUTPUT -->
+          <div id="output-simple">
+            <div id="simpleHeroCard" class="simple-hero-card"></div>
+
+            <div class="chart-card">
+              <div class="chart-title">
+                <span id="simpleChartTitle" style="font-size:13.5px; font-weight:600; color:var(--olive-deep);">Investments vs. yearly expenses (Base)</span>
+                <div class="legend">
+                  <span><i style="background:var(--olive-deep);"></i>Corpus (left)</span>
+                  <span><i style="background:var(--status-warn);"></i>Expenses/yr (right)</span>
+                </div>
+              </div>
+              <svg id="simpleChart" class="svg-chart" viewBox="0 0 460 195" preserveAspectRatio="none" aria-label="Investment growth vs yearly expense growth"></svg>
+            </div>
+
+            <div class="assumptions-box">
+              <div class="assumptions-title">Assumptions used</div>
+              <ul class="assumptions-list" id="simpleAssumptionsList"></ul>
+              <div class="cpi-note" id="simpleCpiNote">
+                <strong>Note on inflation (6% / 7% / 8%):</strong> Official CPI measures price changes in essential household items, whereas personal and lifestyle costs often rise faster over time.
+              </div>
+              <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted);">
+                <button class="link-btn" onclick="setMode('advanced')">Switch to Advanced</button> to add separate health costs, change unlock age, taxes, one-off expenses, or edit rates.
+              </div>
+            </div>
+          </div>
+
+          <!-- ADVANCED OUTPUT -->
+          <div id="output-advanced" class="hidden">
+            <div id="advHeroCard" class="simple-hero-card"></div>
+
+            <div class="chart-card">
+              <div class="chart-title">
+                Corpus vs. yearly expenses (active)
+                <div class="legend">
+                  <span><i style="background:var(--olive-deep);"></i>Corpus (left)</span>
+                  <span><i style="background:var(--status-warn);"></i>Expenses/yr (right)</span>
+                </div>
+              </div>
+              <svg id="fireChart" class="svg-chart" viewBox="0 0 460 220" preserveAspectRatio="none" aria-label="Corpus vs yearly expense chart"></svg>
+            </div>
+
+            <div class="mc-box">
+              <div class="mc-head">
+                <span class="mc-title" id="mcTitle">Monte Carlo stress-test (300 paths)</span>
+                <button class="link-btn" onclick="rerunMonteCarlo()">Re-run</button>
+              </div>
+              <div class="mc-stats">
+                <div class="mc-stat">
+                  <small id="mcFailLabel">Runs out before 90</small>
+                  <strong id="mcFailPct">-</strong>
+                </div>
+                <div class="mc-stat">
+                  <small>Survival rate</small>
+                  <strong id="mcSurvPct">-</strong>
+                </div>
+                <div class="mc-stat">
+                  <small>Unlucky 10% case</small>
+                  <strong id="mcP10">-</strong>
+                </div>
+              </div>
+              <div class="mc-note">Simulates 300 random orders of equity swings (~14% annual volatility around your target CAGR). Target is sized for <strong>75% survival</strong> (flexible guardrail trims living spend 15% in down years; health costs are never cut). Educational estimate, not a forecast.</div>
+            </div>
+
+            <div class="sens-box">
+              <div class="sens-title" id="sensTitle">What moves the needle?</div>
+              <div id="sensitivityRows"></div>
+            </div>
+
+            <div class="assumptions-box">
+              <div class="assumptions-title">Assumptions used</div>
+              <ul class="assumptions-list">
+                <li><strong>Locked corpus:</strong> Grows separately and moves into accessible money at unlock age (default <strong>60</strong>).</li>
+                <li><strong>Returns:</strong> Post-tax (no extra withdrawal tax applied).</li>
+              </ul>
+              <div class="cpi-note">
+                <strong>Note on inflation (6% / 7% / 8%):</strong> Official CPI measures price changes in essential household items, whereas personal and lifestyle costs often rise faster over time. Returns used are <strong>post-tax</strong>.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="disclaimer-full">
+        <strong>Educational estimate only.</strong> Results depend entirely on the hypothetical numbers and return assumptions you enter. Actual market returns, inflation, and taxes vary widely. This is not financial or investment advice.
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-disclaimer" style="margin-top: 0;">
+      <strong>Disclaimer:</strong> My Finance Journal is a personal learning blog. The creator is not a SEBI-registered Investment Advisor or Research Analyst. Everything here is for educational purposes only and does not constitute investment advice.
+      <a href="./about.html#disclaimer">Read more</a>
+    </div>
+    <div class="footer-copy">© 2027 My Finance Journal.</div>
+  </footer>
+
+  <script>
+    const PRESETS = {
+      conservative: { label: "Conservative", eq: 8, debt: 6, infl: 8, hInfl: 12 },
+      base:         { label: "Base",         eq: 10, debt: 6.5, infl: 7, hInfl: 10 },
+      optimistic:   { label: "Optimistic",   eq: 12, debt: 7, infl: 6, hInfl: 8 }
+    };
+
+    let currentMode = "simple";
+    let activePreset = "base";
+
+    function formatShortINR(amount) {
+      const sign = amount < 0 ? "-" : "";
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return sign + "₹" + (abs / 10000000).toFixed(2) + " Cr";
+      if (abs >= 100000) return sign + "₹" + (abs / 100000).toFixed(2) + " L";
+      return sign + "₹" + Math.round(abs).toLocaleString("en-IN");
+    }
+
+    function readNum(id) {
+      const raw = document.getElementById(id).value.replace(/,/g, "").trim();
+      if (raw === "" || raw === "-") return 0;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatInrInput(el) {
+      const raw = el.value.replace(/,/g, "").trim();
+      if (raw === "" || raw === "-") return;
+      const num = Number(raw);
+      if (Number.isNaN(num)) return;
+      const sign = num < 0 ? "-" : "";
+      el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function setMode(mode) {
+      if (currentMode === mode) return;
+      currentMode = mode;
+      document.getElementById("btn-simple").classList.toggle("active", mode === "simple");
+      document.getElementById("btn-advanced").classList.toggle("active", mode === "advanced");
+      document.getElementById("advanced-fields").classList.toggle("open", mode === "advanced");
+
+      const outSimple = document.getElementById("output-simple");
+      const outAdv = document.getElementById("output-advanced");
+      const targetOut = mode === "advanced" ? outAdv : outSimple;
+      const otherOut = mode === "advanced" ? outSimple : outAdv;
+
+      otherOut.classList.add("hidden");
+      otherOut.classList.remove("panel-fade-in");
+      targetOut.classList.remove("hidden");
+      void targetOut.offsetWidth;
+      targetOut.classList.add("panel-fade-in");
+
+      document.getElementById("resultSub").textContent =
+        mode === "simple"
+          ? `${PRESETS[activePreset].label} scenario (${PRESETS[activePreset].infl}% lifestyle inflation, end age 90).`
+          : `${PRESETS[activePreset].label} scenario (${readNum("genInfl")}% lifestyle inflation, end age ${Math.floor(readNum("endAge"))}).`;
+      calculate();
+    }
+
+    function selectSimpleScenario(key) {
+      activePreset = key;
+      const p = PRESETS[key];
+      document.getElementById("eqReturn").value = p.eq;
+      document.getElementById("debtReturn").value = p.debt;
+      document.getElementById("genInfl").value = p.infl;
+      document.getElementById("healthInfl").value = p.hInfl;
+      document.querySelectorAll(".est-sc-btn, .sc-btn").forEach(b => b.classList.toggle("active", b.dataset.sc === key));
+      calculate();
+    }
+
+    function applyPreset(key) {
+      selectSimpleScenario(key);
+    }
+
+    // Illustrative 15-year annual equity deviation cycle inspired by ~30-year Nifty 250-style volatility (~19% std dev).
+    // Deterministic so numbers don't jump randomly as you type; shifted so its geometric mean matches the target return.
+    const NIFTY250_DEV = [
+      0.14, 0.24, -0.32, 0.04, 0.22,
+      -0.12, 0.16, 0.08, -0.26, 0.28,
+      0.10, -0.08, 0.18, -0.18, 0.12
+    ];
+
+    function buildEquitySequence(targetEqRate, useVol, scale = 1) {
+      if (!useVol || targetEqRate <= 0 || scale <= 0) {
+        return NIFTY250_DEV.map(() => targetEqRate);
+      }
+      // Binary search shift `s` so geometric mean of (1 + targetEqRate + scale*dev + s) equals (1 + targetEqRate)
+      const scaled = NIFTY250_DEV.map(d => d * scale);
+      let lo = -0.2, hi = 0.2;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        const logSum = scaled.reduce((acc, d) => acc + Math.log(Math.max(0.05, 1 + targetEqRate + d + mid)), 0);
+        const cagr = Math.exp(logSum / scaled.length) - 1;
+        if (cagr < targetEqRate) lo = mid;
+        else hi = mid;
+      }
+      const s = (lo + hi) / 2;
+      return scaled.map(d => Math.max(-0.6, targetEqRate + d + s));
+    }
+
+    // Dynamic list of up to 3 major one-off expenses
+    let oneoffs = [{ label: "", amount: 0, age: 55 }];
+
+    function renderOneoffs() {
+      const list = document.getElementById("oneoffList");
+      list.innerHTML = oneoffs.map((item, i) => `
+        <div class="oneoff-row">
+          <input class="oneoff-label-input" type="text" placeholder="e.g. Education" value="${item.label}" oninput="updateOneoff(${i}, 'label', this.value)" />
+          <div class="input-wrap">
+            <span class="input-unit left">₹</span>
+            <input type="text" inputmode="numeric" value="${item.amount ? Math.abs(item.amount).toLocaleString('en-IN') : '0'}" oninput="updateOneoffAmt(${i}, this)" onblur="formatInrInput(this)" />
+          </div>
+          <div class="input-wrap">
+            <input type="number" min="18" max="105" value="${item.age}" oninput="updateOneoff(${i}, 'age', this.value)" />
+            <span class="input-unit right">yr</span>
+          </div>
+          <button type="button" class="oneoff-del" title="Remove" onclick="removeOneoffRow(${i})" ${oneoffs.length === 1 ? 'style="visibility:hidden;"' : ''}>×</button>
+        </div>
+      `).join("");
+      document.getElementById("oneoffCount").textContent = `${oneoffs.length} / 3`;
+      const addBtn = document.getElementById("addOneoffBtn");
+      addBtn.disabled = oneoffs.length >= 3;
+      addBtn.textContent = oneoffs.length >= 3 ? "Maximum 3 expenses added" : "+ Add another expense";
+    }
+
+    function updateOneoff(idx, field, val) {
+      if (field === "age") oneoffs[idx].age = Math.floor(Number(val) || 0);
+      else oneoffs[idx].label = val;
+      calculate();
+    }
+
+    function updateOneoffAmt(idx, el) {
+      const clean = el.value.replace(/[^0-9.-]/g, "");
+      if (clean !== "" && clean !== "-") {
+        const num = Number(clean);
+        if (Number.isFinite(num)) {
+          oneoffs[idx].amount = num;
+          const sign = clean.startsWith("-") ? "-" : "";
+          el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+        }
+      } else {
+        oneoffs[idx].amount = 0;
+      }
+      calculate();
+    }
+
+    function addOneoffRow() {
+      if (oneoffs.length >= 3) return;
+      oneoffs.push({ label: "", amount: 0, age: 60 });
+      renderOneoffs();
+      calculate();
+    }
+
+    function removeOneoffRow(idx) {
+      if (oneoffs.length <= 1) return;
+      oneoffs.splice(idx, 1);
+      renderOneoffs();
+      calculate();
+    }
+
+    function sumOneoffAtAge(list, age) {
+      if (!list || list.length === 0) return 0;
+      let total = 0;
+      for (const item of list) {
+        if (item.age === age && item.amount > 0) total += item.amount;
+      }
+      return total;
+    }
+
+    // Core yearly simulation matching docs/calculators.md (with optional Nifty 250-style equity variance)
+    function simulate(params, rates, overrideAccessibleAtRetire = null) {
+      const {
+        currentAge, retireAge, endAge,
+        accessibleStart, lockedStart, unlockAge,
+        yearlySavings, savingsGrowth,
+        livingExpense, healthCost,
+        oneoffList,
+        postIncome, postIncomeYrs,
+        taxRate, equityShare, useVolatility
+      } = params;
+
+      const eqSeq = buildEquitySequence(rates.eq / 100, useVolatility, params.volScale ?? 1);
+      const debtR = rates.debt / 100;
+      const infl = rates.infl / 100;
+      const hInfl = rates.hInfl / 100;
+
+      let accessible = accessibleStart;
+      let locked = lockedStart;
+      let savings = yearlySavings;
+      let failAge = null;
+      let projectedAtRetire = accessibleStart;
+      let accAtRetire = accessibleStart;
+      let lockAtRetire = lockedStart;
+      const path = [];
+
+      for (let age = currentAge; age <= endAge; age++) {
+        const t = age - currentAge;
+        const eqR = eqSeq[t % eqSeq.length];
+        const r = equityShare * eqR + (1 - equityShare) * debtR;
+
+        // Unlock locked corpus at unlock age (default 60)
+        if (age === unlockAge && locked > 0) {
+          accessible += locked;
+          locked = 0;
+        }
+
+        if (age === retireAge) {
+          accAtRetire = accessible;
+          lockAtRetire = locked;
+          projectedAtRetire = accessible + locked;
+          if (overrideAccessibleAtRetire !== null) {
+            accessible = overrideAccessibleAtRetire;
+          }
+        }
+
+        const oneoffForChart = sumOneoffAtAge(oneoffList, age) * Math.pow(1 + infl, t);
+        const annualExp = livingExpense * Math.pow(1 + infl, t) + healthCost * Math.pow(1 + hInfl, t) + oneoffForChart;
+        path.push({ age, total: Math.max(0, accessible + locked), annualExp });
+
+        if (age < retireAge) {
+          const preOneoff = sumOneoffAtAge(oneoffList, age) * Math.pow(1 + infl, t);
+          accessible = Math.max(0, accessible - preOneoff) * (1 + r) + savings;
+          locked = locked * (1 + r);
+          savings = savings * (1 + savingsGrowth / 100);
+        } else {
+          const oneoff = sumOneoffAtAge(oneoffList, age);
+          const inc = (age >= retireAge && age < retireAge + postIncomeYrs) ? postIncome : 0;
+          // Flexible spending guardrail: trim living spend 15% only in down equity years when holding equity (never cut health costs)
+          const cutFactor = (params.useGuardrail && equityShare > 0 && eqR < 0) ? 0.85 : 1;
+          const need =
+            livingExpense * cutFactor * Math.pow(1 + infl, t) +
+            healthCost * Math.pow(1 + hInfl, t) +
+            oneoff * Math.pow(1 + infl, t) -
+            inc * Math.pow(1 + infl, t);
+
+          const withdraw = need;
+
+          if (withdraw > accessible) {
+            if (failAge === null) failAge = age;
+            accessible = 0;
+          } else {
+            accessible = (accessible - withdraw) * (1 + r);
+          }
+          if (locked > 0) locked = locked * (1 + r);
+        }
+      }
+
+      return { failAge, projectedAtRetire, accAtRetire, lockAtRetire, path };
+    }
+
+    // Pre-generate deterministic standard-normal shocks for fast, reproducible 90%-survival Monte Carlo binary search
+    const MC_RUNS = 300;
+    function buildShockMatrix(seed, maxYears) {
+      const rng = makeRng(seed);
+      const matrix = [];
+      for (let s = 0; s < MC_RUNS; s++) {
+        const row = [];
+        for (let t = 0; t < maxYears; t++) row.push(normalRand(rng));
+        matrix.push(row);
+      }
+      return matrix;
+    }
+
+    function evalMonteCarlo(params, rates, shockMatrix, overrideAccessibleAtRetire = null) {
+      const eqTarget = rates.eq / 100;
+      const debtR = rates.debt / 100;
+      const infl = rates.infl / 100;
+      const hInfl = rates.hInfl / 100;
+      const sigma = params.useVolatility && eqTarget > 0 ? 0.14 : 0;
+      // Target equity return is already a compound (CAGR) expectation, so do NOT subtract 0.5*sigma^2
+      const mu = Math.log(1 + eqTarget);
+
+      let failCount = 0;
+      const endAges = [];
+
+      for (let s = 0; s < shockMatrix.length; s++) {
+        const shocks = shockMatrix[s];
+        let accessible = params.accessibleStart;
+        let locked = params.lockedStart;
+        let savings = params.yearlySavings;
+        let failAge = null;
+
+        for (let age = params.currentAge; age <= params.endAge; age++) {
+          const t = age - params.currentAge;
+          const eqR = sigma > 0 ? Math.max(-0.6, Math.exp(mu + sigma * shocks[t]) - 1) : eqTarget;
+          const r = params.equityShare * eqR + (1 - params.equityShare) * debtR;
+
+          if (age === params.unlockAge && locked > 0) {
+            accessible += locked;
+            locked = 0;
+          }
+
+          if (age === params.retireAge && overrideAccessibleAtRetire !== null) {
+            accessible = overrideAccessibleAtRetire;
+          }
+
+          if (age < params.retireAge) {
+            const preOneoff = sumOneoffAtAge(params.oneoffList, age) * Math.pow(1 + infl, t);
+            accessible = Math.max(0, accessible - preOneoff) * (1 + r) + savings;
+            locked = locked * (1 + r);
+            savings = savings * (1 + params.savingsGrowth / 100);
+          } else {
+            const oneoff = sumOneoffAtAge(params.oneoffList, age);
+            const inc = (age >= params.retireAge && age < params.retireAge + params.postIncomeYrs) ? params.postIncome : 0;
+            // Flexible spending guardrail: trim living spend 15% only in down equity years when holding equity (never cut health costs)
+            const cutFactor = (params.useGuardrail && params.equityShare > 0 && eqR < 0) ? 0.85 : 1;
+            const need =
+              params.livingExpense * cutFactor * Math.pow(1 + infl, t) +
+              params.healthCost * Math.pow(1 + hInfl, t) +
+              oneoff * Math.pow(1 + infl, t) -
+              inc * Math.pow(1 + infl, t);
+            const withdraw = need;
+
+            if (withdraw > accessible) {
+              if (failAge === null) failAge = age;
+              accessible = 0;
+            } else {
+              accessible = (accessible - withdraw) * (1 + r);
+            }
+            if (locked > 0) locked = locked * (1 + r);
+          }
+        }
+
+        if (failAge !== null) failCount++;
+        endAges.push(failAge === null ? params.endAge + 1 : failAge);
+      }
+
+      endAges.sort((a, b) => a - b);
+      const failPct = Math.round((failCount / shockMatrix.length) * 100);
+      return {
+        failCount,
+        failPct,
+        survPct: 100 - failPct,
+        p10Age: endAges[Math.floor(shockMatrix.length * 0.1)]
+      };
+    }
+
+    // Binary search for total corpus at retirement (accessible + locked) for baseline deterministic path (Simple mode)
+    function findBaselineCorpus(params, rates) {
+      const oneoffSum = (params.oneoffList || []).reduce((a, o) => a + Math.max(0, o.amount), 0);
+      if (params.livingExpense <= 0 && params.healthCost <= 0 && oneoffSum <= 0) return 0;
+      const baseSim = simulate(params, rates);
+      if (simulate(params, rates, 0).failAge === null) return 0;
+      let lo = 0;
+      let hi = Math.max(10000000, (params.livingExpense + params.healthCost) * 200 + oneoffSum * 20);
+      while (simulate(params, rates, hi).failAge !== null && hi < 1e13) hi *= 2;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (simulate(params, rates, mid).failAge === null) hi = mid;
+        else lo = mid;
+      }
+      return hi + baseSim.lockAtRetire;
+    }
+
+    // Binary search for total corpus at retirement (accessible + locked) that survives >= 75% of Monte Carlo paths (Advanced mode)
+    function findNeededCorpus75(params, rates, shockMatrix) {
+      const oneoffSum = (params.oneoffList || []).reduce((a, o) => a + Math.max(0, o.amount), 0);
+      if (params.livingExpense <= 0 && params.healthCost <= 0 && oneoffSum <= 0) return 0;
+      const baseSim = simulate(params, rates);
+      if (evalMonteCarlo(params, rates, shockMatrix, 0).survPct >= 75) return 0;
+      let lo = 0;
+      let hi = Math.max(10000000, (params.livingExpense + params.healthCost) * 200 + oneoffSum * 20);
+      while (evalMonteCarlo(params, rates, shockMatrix, hi).survPct < 75 && hi < 1e13) {
+        hi *= 2;
+      }
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (evalMonteCarlo(params, rates, shockMatrix, mid).survPct >= 75) hi = mid;
+        else lo = mid;
+      }
+      return hi + baseSim.lockAtRetire;
+    }
+
+    function calculate() {
+      const eqPct = readNum("equityPct");
+      document.getElementById("eqLabel").textContent = eqPct + "%";
+      document.getElementById("debtLabel").textContent = (100 - eqPct) + "%";
+
+      const currentAge = Math.floor(readNum("currentAge"));
+      const retireAge = Math.floor(readNum("retireAge"));
+      const accessibleStart = readNum("accessibleCorpus");
+      const yearlySavings = readNum("yearlySavings");
+      const livingExpenseRaw = readNum("livingExpense");
+      const expenseChange = readNum("expenseChange");
+      const livingExpense = Math.max(0, livingExpenseRaw * (1 + expenseChange / 100));
+      const hintEl = document.getElementById("expChangeHint");
+      hintEl.textContent = expenseChange === 0
+        ? "-20% drop or +15% rise (today's ₹)"
+        : `Post-retire: ${formatShortINR(livingExpense)}/yr in today's money`;
+      const isAdv = currentMode === "advanced";
+
+      const endAge = isAdv ? Math.floor(readNum("endAge")) : 90;
+      const taxRate = 0;
+      const lockedStart = readNum("lockedCorpus");
+      const unlockAge = isAdv ? Math.floor(readNum("unlockAge")) : 60;
+      const savingsGrowth = isAdv ? readNum("savingsGrowth") : 0;
+      const healthCost = isAdv ? readNum("healthCost") : 0;
+      const activeOneoffs = isAdv ? oneoffs.filter(o => o.amount > 0) : [];
+      const hasNegOneoff = isAdv && oneoffs.some(o => o.amount < 0);
+      const badOneoffAge = isAdv && oneoffs.some(o => o.amount > 0 && (o.age < currentAge || o.age > endAge));
+      const postIncome = readNum("postIncome");
+      const postIncomeYrs = Math.floor(readNum("postIncomeYrs"));
+
+      const errorBox = document.getElementById("errorBox");
+      const errors = [];
+      if (currentAge < 18 || currentAge > 95) errors.push("Current age should be between 18 and 95.");
+      if (retireAge < currentAge) errors.push("Retirement age cannot be less than your current age.");
+      if (endAge <= retireAge) errors.push("Plan-until age must be greater than your retirement age.");
+      if (lockedStart > 0 && (unlockAge < currentAge || unlockAge > endAge)) {
+        errors.push("Locked corpus unlock age should be between your current age and plan-until age.");
+      }
+      if (badOneoffAge) {
+        errors.push("One-off expense ages should be between your current age and plan-until age.");
+      }
+      if (
+        accessibleStart < 0 || yearlySavings < 0 || livingExpenseRaw < 0 ||
+        lockedStart < 0 || healthCost < 0 || hasNegOneoff || postIncome < 0 || postIncomeYrs < 0
+      ) {
+        errors.push("Amounts and years cannot be negative.");
+      }
+      if (expenseChange <= -100 || expenseChange > 500) {
+        errors.push("Post-retirement expense change must be greater than -100% and up to 500%.");
+      }
+      if (eqPct < 0 || eqPct > 100) errors.push("Portfolio equity share must be between 0% and 100%.");
+
+      if (errors.length > 0) {
+        errorBox.textContent = errors[0];
+        errorBox.classList.add("show");
+        return;
+      }
+      errorBox.classList.remove("show");
+
+      const eqShare = eqPct / 100;
+      const blendC = (eqShare * PRESETS.conservative.eq + (1 - eqShare) * PRESETS.conservative.debt).toFixed(1);
+      const blendB = (eqShare * PRESETS.base.eq + (1 - eqShare) * PRESETS.base.debt).toFixed(1);
+      const blendO = (eqShare * PRESETS.optimistic.eq + (1 - eqShare) * PRESETS.optimistic.debt).toFixed(1);
+      document.getElementById("blendedBox").innerHTML =
+        `<span>Blended return (post-tax):</span><span><strong>${blendC}%</strong> Cons · <strong>${blendB}%</strong> Base · <strong>${blendO}%</strong> Opt</span>`;
+
+      const baseParams = {
+        currentAge, retireAge, endAge,
+        accessibleStart, lockedStart, unlockAge,
+        yearlySavings, savingsGrowth,
+        livingExpense, healthCost,
+        oneoffList: activeOneoffs,
+        postIncome, postIncomeYrs,
+        taxRate, equityShare: eqPct / 100,
+        volScale: isAdv ? 1 : 0.45,
+        useVolatility: isAdv ? document.getElementById("useVolatility").checked : true,
+        useGuardrail: isAdv ? document.getElementById("useGuardrail").checked : false
+      };
+
+      function renderSimpleHero(sim, needed) {
+        const rawGap = sim.projectedAtRetire - needed;
+        const g = Math.abs(rawGap) < 1000 ? 0 : rawGap;
+        const ok = sim.failAge === null && g >= 0;
+        const rawP = needed > 0 ? Math.round((sim.projectedAtRetire / needed) * 100) : 100;
+        const dispP = ok ? Math.max(100, rawP) : Math.min(99, rawP);
+        const barW = Math.min(100, dispP);
+        const lasts = sim.failAge === null ? `Lasts past ${endAge}` : `Runs out at ${sim.failAge}`;
+        const cls = ok ? "is-ok" : "is-warn";
+        return `
+          <div class="simple-hero-top">
+            <div class="simple-ready-big ${ok ? 'status-ok' : 'status-warn'}">${dispP}%<span>prepared</span></div>
+            <div class="simple-status-pill ${ok ? 'status-ok' : 'status-warn'}">${lasts}</div>
+          </div>
+          <div class="simple-bar-track"><div class="simple-bar-fill ${cls}" style="width:${barW}%;"></div></div>
+          <div class="simple-metrics">
+            <div class="simple-metric"><small>You'll Hit</small><strong>${formatShortINR(sim.projectedAtRetire)}</strong></div>
+            <div class="simple-metric"><small>Baseline Target</small><strong>${formatShortINR(needed)}</strong></div>
+            <div class="simple-metric"><small>${g >= 0 ? 'Surplus' : 'Shortfall'}</small><strong class="${ok ? 'status-ok' : 'status-warn'}">${g > 0 ? '+' : ''}${formatShortINR(g)}</strong></div>
+          </div>
+        `;
+      }
+
+      function renderAdvHero(sim, needed, mcStats) {
+        const rawGap = sim.projectedAtRetire - needed;
+        const g = Math.abs(rawGap) < 1000 ? 0 : rawGap;
+        const ok = mcStats.survPct >= 75;
+        const rawP = needed > 0 ? Math.round((sim.projectedAtRetire / needed) * 100) : 100;
+        const dispP = ok ? Math.max(100, rawP) : Math.min(99, rawP);
+        const barW = Math.min(100, dispP);
+        const lasts = ok ? `~${mcStats.survPct}% safe to ${endAge}` : `${mcStats.survPct}% safe (goal: 75%)`;
+        const cls = ok ? "is-ok" : "is-warn";
+        return `
+          <div class="simple-hero-top">
+            <div class="simple-ready-big ${ok ? 'status-ok' : 'status-warn'}">${dispP}%<span>prepared</span></div>
+            <div class="simple-status-pill ${ok ? 'status-ok' : 'status-warn'}">${lasts}</div>
+          </div>
+          <div class="simple-bar-track"><div class="simple-bar-fill ${cls}" style="width:${barW}%;"></div></div>
+          <div class="simple-metrics">
+            <div class="simple-metric"><small>You'll Hit</small><strong>${formatShortINR(sim.projectedAtRetire)}</strong></div>
+            <div class="simple-metric"><small>75%-Safe Target</small><strong>${formatShortINR(needed)}</strong></div>
+            <div class="simple-metric"><small>${g >= 0 ? 'Surplus' : 'Shortfall'}</small><strong class="${ok ? 'status-ok' : 'status-warn'}">${g > 0 ? '+' : ''}${formatShortINR(g)}</strong></div>
+          </div>
+        `;
+      }
+
+      const maxYrs = Math.max(1, endAge - currentAge + 2);
+      const shockMatrix = buildShockMatrix(mcSeed, maxYrs);
+
+      // Simple Mode: calm Baseline Target (no Monte Carlo pressure on screen 1)
+      const r = PRESETS[activePreset];
+      const simpleSim = simulate(baseParams, r);
+      const simpleNeeded = findBaselineCorpus(baseParams, r);
+
+      if (currentMode === "simple") {
+        document.getElementById("resultSub").textContent = `${r.label} scenario (${r.infl}% lifestyle inflation, end age ${endAge}).`;
+      } else {
+        document.getElementById("resultSub").textContent = `${r.label} scenario (${readNum("genInfl")}% lifestyle inflation, end age ${endAge}).`;
+      }
+
+      document.getElementById("simpleHeroCard").innerHTML = renderSimpleHero(simpleSim, simpleNeeded);
+
+      document.getElementById("simpleAssumptionsList").innerHTML = `
+        <li><strong>${r.label} (post-tax returns):</strong> ${r.eq}% equity, ${r.debt}% debt, <strong>${r.infl}% inflation</strong>, ${r.hInfl}% health inflation.</li>
+        <li><strong>Defaults:</strong> End age ${endAge}, unlock age ${unlockAge} for locked corpus, toned-down annual swings (no extreme outliers).</li>
+      `;
+      document.getElementById("simpleChartTitle").textContent = `Investments vs. yearly expenses (${r.label})`;
+      drawDualChart("simpleChart", simpleSim.path, currentAge, retireAge, endAge, 195, simpleSim.failAge);
+
+      // Advanced Mode: active custom rates + comparison curves
+      const customRates = {
+        label: PRESETS[activePreset].label,
+        eq: readNum("eqReturn"),
+        debt: readNum("debtReturn"),
+        infl: readNum("genInfl"),
+        hInfl: readNum("healthInfl")
+      };
+      const advSim = simulate(baseParams, customRates);
+      const advMc = evalMonteCarlo(baseParams, customRates, shockMatrix);
+      const advNeeded = findNeededCorpus75(baseParams, customRates, shockMatrix);
+      document.getElementById("advHeroCard").innerHTML = renderAdvHero(advSim, advNeeded, advMc);
+
+      // Live sensitivity checks using ONLY user-controllable levers
+      const baseSurv = advMc.survPct;
+      document.getElementById("sensTitle").textContent = `What moves the needle? (levers you control, vs. ${baseSurv}% safe)`;
+
+      const laterParams = { ...baseParams, retireAge: Math.min(endAge, retireAge + 2) };
+      const mcLater = evalMonteCarlo(laterParams, customRates, shockMatrix);
+      const leanParams = { ...baseParams, livingExpense: livingExpense * 0.9 };
+      const mcLean = evalMonteCarlo(leanParams, customRates, shockMatrix);
+      const saveMoreParams = { ...baseParams, yearlySavings: yearlySavings * 1.15 };
+      const mcSaveMore = evalMonteCarlo(saveMoreParams, customRates, shockMatrix);
+
+      const fmtSurvShift = mc => {
+        const diff = mc.survPct - baseSurv;
+        const sign = diff > 0 ? "+" : "";
+        return {
+          text: `${mc.survPct}% safe (${diff === 0 ? 'no change' : sign + diff + '%'})`,
+          cls: mc.survPct >= 75 ? "status-ok" : (diff > 0 ? "status-mid" : "status-warn")
+        };
+      };
+
+      const rLater = fmtSurvShift(mcLater);
+      const rLean = fmtSurvShift(mcLean);
+      const rSave = fmtSurvShift(mcSaveMore);
+
+      document.getElementById("sensitivityRows").innerHTML = `
+        <div class="sens-row"><span>Retire 2 years later (age ${laterParams.retireAge})</span><strong class="${rLater.cls}">${rLater.text}</strong></div>
+        <div class="sens-row"><span>Spend 10% less (${formatShortINR(leanParams.livingExpense)}/yr)</span><strong class="${rLean.cls}">${rLean.text}</strong></div>
+        <div class="sens-row"><span>Save 15% more (${formatShortINR(saveMoreParams.yearlySavings)}/yr)</span><strong class="${rSave.cls}">${rSave.text}</strong></div>
+      `;
+
+      drawDualChart("fireChart", advSim.path, currentAge, retireAge, endAge, 220, advSim.failAge);
+      renderMonteCarloBox(advMc, customRates, endAge);
+    }
+
+    let mcSeed = 4219;
+    function rerunMonteCarlo() {
+      mcSeed = (mcSeed + 7919) % 1000000;
+      calculate();
+    }
+
+    // Seeded PRNG (mulberry32) so results stay stable while typing
+    function makeRng(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function normalRand(rng) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function renderMonteCarloBox(mc, rates, endAge) {
+      const failCls = mc.failPct <= 25 ? "status-ok" : (mc.failPct <= 40 ? "status-mid" : "status-warn");
+      const survCls = mc.survPct >= 75 ? "status-ok" : (mc.survPct >= 60 ? "status-mid" : "status-warn");
+      const p10Cls = mc.p10Age > endAge ? "status-ok" : "status-warn";
+
+      document.getElementById("mcTitle").textContent = `Monte Carlo stress-test (${MC_RUNS} paths, ${rates.label})`;
+      document.getElementById("mcFailLabel").textContent = `Runs out before ${endAge}`;
+      const fEl = document.getElementById("mcFailPct");
+      fEl.textContent = mc.failPct + "%";
+      fEl.className = failCls;
+
+      const sEl = document.getElementById("mcSurvPct");
+      sEl.textContent = mc.survPct + "%";
+      sEl.className = survCls;
+
+      const pEl = document.getElementById("mcP10");
+      pEl.textContent = mc.p10Age > endAge ? `Past ${endAge}` : `Age ${mc.p10Age}`;
+      pEl.className = p10Cls;
+    }
+
+    function drawDualChart(svgId, path, startAge, retireAge, endAge, H, failAge = null) {
+      const svg = document.getElementById(svgId);
+      const W = 460, padL = 58, padR = 58, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let maxCorpus = 1;
+      let maxExp = 1;
+      path.forEach(pt => {
+        if (pt.total > maxCorpus) maxCorpus = pt.total;
+        if (pt.annualExp > maxExp) maxExp = pt.annualExp;
+      });
+      maxCorpus *= 1.1;
+      maxExp *= 1.15;
+
+      const xPos = age => padL + ((age - startAge) / Math.max(1, endAge - startAge)) * plotW;
+      const yCorpus = v => padT + plotH - (v / maxCorpus) * plotH;
+      const yExp = v => padT + plotH - (v / maxExp) * plotH;
+
+      const retireX = xPos(retireAge);
+
+      // Find crossover age (where plotted corpus line crosses below plotted expense line after retirement)
+      let crossAge = null;
+      let crossY = null;
+      for (let i = 1; i < path.length; i++) {
+        const prev = path[i - 1];
+        const curr = path[i];
+        if (curr.age < retireAge) continue;
+        const prevDiff = (prev.total / maxCorpus) - (prev.annualExp / maxExp);
+        const currDiff = (curr.total / maxCorpus) - (curr.annualExp / maxExp);
+        if (prevDiff > 0 && currDiff <= 0) {
+          crossAge = curr.age;
+          crossY = yExp(curr.annualExp);
+          break;
+        }
+      }
+
+      // Use actual failAge (when spendable accessible cash runs out) so marker always matches headline
+      const zeroAge = failAge;
+
+      const corpusLine = path.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xPos(pt.age).toFixed(1)},${yCorpus(pt.total).toFixed(1)}`).join(" ");
+      const corpusArea = `${corpusLine} L ${xPos(endAge).toFixed(1)},${(padT + plotH).toFixed(1)} L ${xPos(startAge).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const expLine = path.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xPos(pt.age).toFixed(1)},${yExp(pt.annualExp).toFixed(1)}`).join(" ");
+
+      let markersSvg = "";
+      if (crossAge !== null) {
+        const cx = xPos(crossAge);
+        markersSvg += `
+          <line x1="${cx}" y1="${crossY}" x2="${cx}" y2="${padT + plotH}" stroke="var(--gold)" stroke-width="1.2" stroke-dasharray="3,3"/>
+          <circle cx="${cx}" cy="${crossY}" r="4" fill="var(--gold)" stroke="var(--olive-deep)" stroke-width="1.2"/>
+          <text x="${cx}" y="${padT + plotH + 14}" text-anchor="middle" fill="var(--gold-dark)" font-size="9" font-weight="700" font-family="Source Sans 3, sans-serif">Cross ${crossAge}</text>
+        `;
+      }
+      if (zeroAge !== null) {
+        const zx = xPos(zeroAge);
+        const zeroLabelY = (crossAge !== null && Math.abs(zeroAge - crossAge) <= 5) ? (padT + plotH + 25) : (padT + plotH + 14);
+        markersSvg += `
+          <circle cx="${zx}" cy="${padT + plotH}" r="4" fill="var(--status-warn)" stroke="var(--white)" stroke-width="1.2"/>
+          <text x="${zx}" y="${zeroLabelY}" text-anchor="middle" fill="var(--status-warn)" font-size="9" font-weight="700" font-family="Source Sans 3, sans-serif">₹0 (${zeroAge})</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"/>
+        <line x1="${W - padR}" y1="${padT}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--grid-line)" stroke-width="1"/>
+        <line x1="${retireX}" y1="${padT}" x2="${retireX}" y2="${padT + plotH}" stroke="var(--olive-muted)" stroke-width="1.2" stroke-dasharray="4,4"/>
+        <text x="${retireX}" y="${padT - 7}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600" font-family="Source Sans 3, sans-serif">Retire (${retireAge})</text>
+        <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" fill="var(--olive-deep)" font-size="9.5" font-weight="600" font-family="Source Sans 3, sans-serif">${formatShortINR(maxCorpus)}</text>
+        <text x="${padL - 5}" y="${padT + plotH + 3}" text-anchor="end" fill="var(--muted)" font-size="9.5" font-family="Source Sans 3, sans-serif">₹0</text>
+        <text x="${W - padR + 5}" y="${padT + 4}" text-anchor="start" fill="var(--status-warn)" font-size="9.5" font-weight="600" font-family="Source Sans 3, sans-serif">${formatShortINR(maxExp)}/yr</text>
+        <text x="${W - padR + 5}" y="${padT + plotH + 3}" text-anchor="start" fill="var(--muted)" font-size="9.5" font-family="Source Sans 3, sans-serif">₹0</text>
+        <path d="${corpusArea}" fill="var(--olive-deep)" fill-opacity="0.12"/>
+        <path d="${corpusLine}" fill="none" stroke="var(--olive-deep)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="${expLine}" fill="none" stroke="var(--status-warn)" stroke-width="2" stroke-dasharray="5,3" stroke-linecap="round"/>
+        ${markersSvg}
+        <text x="${padL}" y="${H - 5}" text-anchor="start" fill="var(--muted)" font-size="10" font-family="Source Sans 3, sans-serif">Age ${startAge}</text>
+        <text x="${W - padR}" y="${H - 5}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="Source Sans 3, sans-serif">Age ${endAge}</text>
+      `;
+    }
+
+    document.querySelectorAll(".inr-input").forEach(el => {
+      formatInrInput(el);
+      el.addEventListener("blur", () => formatInrInput(el));
+      el.addEventListener("input", () => {
+        const clean = el.value.replace(/[^0-9.-]/g, "");
+        if (clean !== "" && clean !== "-") {
+          const num = Number(clean);
+          if (!Number.isNaN(num)) {
+            const sign = clean.startsWith("-") ? "-" : "";
+            el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          }
+        }
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("input:not(.inr-input)").forEach(el => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+
+    renderOneoffs();
+    calculate();
+  </script>
+</body>
+</html>
