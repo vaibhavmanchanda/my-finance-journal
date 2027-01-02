@@ -577,8 +577,8 @@
   </nav>
 
   <header class="calc-hero">
-    <h1>Calculators</h1>
-    <p>Simple, transparent tools to test hypothetical numbers.</p>
+    <h1 id="calcHeroTitle">Calculators</h1>
+    <p id="calcHeroDesc">Simple, transparent tools to test hypothetical numbers.</p>
   </header>
 
   <main class="section section-soft" style="padding-top: 32px;">
@@ -653,9 +653,6 @@
         <div class="calc-top-bar">
           <button class="back-btn" onclick="openById('chooser')">← Back to all calculators</button>
           <button class="reset-btn" type="button" onclick="resetEmergencyInputs()" title="Clear manual inputs, keep assumptions">↺ Reset inputs</button>
-        </div>
-        <div class="goal-card">
-          <strong>Goal:</strong> Estimate how much accessible cash protects you from debt or selling investments during a surprise.
         </div>
 
         <div class="calc-shell">
@@ -908,9 +905,22 @@
   <script>
     let currentMode = "simple";
 
+    const HERO_COPY = {
+      chooser:   ["Calculators", "Simple, transparent tools to test hypothetical numbers."],
+      emergency: ["Emergency Fund Size", "Estimate how much accessible cash protects you from debt or selling investments during a surprise."],
+      term:      ["Term Insurance Need", "Estimate how much extra term life cover a family needs for lifestyle, debts, and future goals."],
+      postjob:   ["Post-Job Cost Calculator", "Estimate realistic future yearly spending using separate inflation rates and lumpy expenses."],
+      rentbuy:   ["Rent vs Buy", "Compare net worth, EMI strain, break-even appreciation, and shift in a hypothetical FIRE date."],
+      seq:       ["Bad-Timing Simulator", "See how an early market downturn affects retirement and compare 0, 2, or 5-year debt buffers."],
+      fire:      ["FIRE Stress-Test", "Estimate how much you need to retire and check whether your money lasts through age 90 across inflation and healthcare."]
+    };
+
     function openById(id) {
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + id).classList.add("active");
+      const copy = HERO_COPY[id] || HERO_COPY.chooser;
+      document.getElementById("calcHeroTitle").textContent = copy[0];
+      document.getElementById("calcHeroDesc").textContent = copy[1];
       if (history.replaceState) {
         history.replaceState(null, "", id === "chooser" ? "./calculators.html" : "#" + id);
       }
