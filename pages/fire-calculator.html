@@ -747,10 +747,10 @@
               </div>
             </div>
             <div class="field">
-              <label for="expenseChange">Post-retirement expense change</label>
-              <span class="hint" id="expChangeHint">-20% drop or +15% rise (today's ₹)</span>
+              <label for="expenseChange">Post-retirement expense reduction</label>
+              <span class="hint" id="expChangeHint">e.g. 10 = 10% drop; use -15 for 15% increase</span>
               <div class="input-wrap">
-                <input id="expenseChange" type="number" min="-80" max="200" step="5" value="0" />
+                <input id="expenseChange" type="text" inputmode="text" placeholder="0" value="0" />
                 <span class="input-unit right">%</span>
               </div>
             </div>
@@ -810,21 +810,29 @@
                 </div>
               </div>
 
+              <div class="field">
+                <label for="savingsGrowth">Yearly savings growth</label>
+                <span class="hint">Annual bump in yearly savings</span>
+                <div class="input-wrap">
+                  <input id="savingsGrowth" type="number" min="0" max="25" step="0.5" value="0" />
+                  <span class="input-unit right">%</span>
+                </div>
+              </div>
               <div class="field-grid-2">
                 <div class="field">
-                  <label for="savingsGrowth">Yearly savings growth</label>
-                  <span class="hint">Annual bump in yearly savings</span>
-                  <div class="input-wrap">
-                    <input id="savingsGrowth" type="number" min="0" max="25" step="0.5" value="0" />
-                    <span class="input-unit right">%</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="healthCost">Health cost top-up (today/yr)</label>
-                  <span class="hint">Extra spend not budgeted in living expense.</span>
+                  <label for="healthCost">Medical top-up fund (today's ₹)</label>
+                  <span class="hint">Self-insurance reserve reinstated each cycle.</span>
                   <div class="input-wrap">
                     <span class="input-unit left">₹</span>
                     <input id="healthCost" class="inr-input" type="text" inputmode="numeric" value="0" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="refillYears">Expected refill cycle</label>
+                  <span class="hint">5 / 7.5 / 10 yrs by scenario (editable).</span>
+                  <div class="input-wrap">
+                    <input id="refillYears" type="number" min="1" max="50" step="0.5" value="7.5" />
+                    <span class="input-unit right">yrs</span>
                   </div>
                 </div>
               </div>
@@ -971,6 +979,7 @@
               <div class="assumptions-title">Assumptions used</div>
               <ul class="assumptions-list">
                 <li><strong>Locked corpus:</strong> Grows separately and moves into accessible money at unlock age (default <strong>60</strong>).</li>
+                <li><strong>Medical top-up fund:</strong> Rolling self-insurance reserve (deducts <strong>1 / N</strong> per year, adjusted for health inflation; default <strong>5 / 7.5 / 10 yrs</strong> by scenario, editable).</li>
                 <li><strong>Returns:</strong> Post-tax (no extra withdrawal tax applied).</li>
               </ul>
               <div class="cpi-note">
@@ -997,9 +1006,9 @@
 
   <script>
     const PRESETS = {
-      conservative: { label: "Conservative", eq: 8, debt: 6, infl: 8, hInfl: 12 },
-      base:         { label: "Base",         eq: 10, debt: 6.5, infl: 7, hInfl: 10 },
-      optimistic:   { label: "Optimistic",   eq: 12, debt: 7, infl: 6, hInfl: 8 }
+      conservative: { label: "Conservative", eq: 8, debt: 6, infl: 8, hInfl: 12, refill: 5 },
+      base:         { label: "Base",         eq: 10, debt: 6.5, infl: 7, hInfl: 10, refill: 7.5 },
+      optimistic:   { label: "Optimistic",   eq: 12, debt: 7, infl: 6, hInfl: 8, refill: 10 }
     };
 
     let currentMode = "simple";
@@ -1061,6 +1070,7 @@
       document.getElementById("debtReturn").value = p.debt;
       document.getElementById("genInfl").value = p.infl;
       document.getElementById("healthInfl").value = p.hInfl;
+      document.getElementById("refillYears").value = p.refill;
       document.querySelectorAll(".est-sc-btn, .sc-btn").forEach(b => b.classList.toggle("active", b.dataset.sc === key));
       calculate();
     }
@@ -1187,7 +1197,7 @@
         currentAge, retireAge, endAge,
         accessibleStart, lockedStart, unlockAge,
         yearlySavings, savingsGrowth,
-        livingExpense, healthCost,
+        livingExpense, healthCost, refillYears,
         oneoffList,
         postIncome, postIncomeYrs,
         taxRate, equityShare, useVolatility
@@ -1227,8 +1237,9 @@
           }
         }
 
+        const annualHealth = (healthCost / Math.max(1, params.refillYears || 7.5)) * Math.pow(1 + hInfl, t);
         const oneoffForChart = sumOneoffAtAge(oneoffList, age) * Math.pow(1 + infl, t);
-        const annualExp = livingExpense * Math.pow(1 + infl, t) + healthCost * Math.pow(1 + hInfl, t) + oneoffForChart;
+        const annualExp = livingExpense * Math.pow(1 + infl, t) + annualHealth + oneoffForChart;
         path.push({ age, total: Math.max(0, accessible + locked), annualExp });
 
         if (age < retireAge) {
@@ -1243,7 +1254,7 @@
           const cutFactor = (params.useGuardrail && equityShare > 0 && eqR < 0) ? 0.85 : 1;
           const need =
             livingExpense * cutFactor * Math.pow(1 + infl, t) +
-            healthCost * Math.pow(1 + hInfl, t) +
+            annualHealth +
             oneoff * Math.pow(1 + infl, t) -
             inc * Math.pow(1 + infl, t);
 
@@ -1318,9 +1329,10 @@
             const inc = (age >= params.retireAge && age < params.retireAge + params.postIncomeYrs) ? params.postIncome : 0;
             // Flexible spending guardrail: trim living spend 15% only in down equity years when holding equity (never cut health costs)
             const cutFactor = (params.useGuardrail && params.equityShare > 0 && eqR < 0) ? 0.85 : 1;
+            const annualHealth = (params.healthCost / Math.max(1, params.refillYears || 7.5)) * Math.pow(1 + hInfl, t);
             const need =
               params.livingExpense * cutFactor * Math.pow(1 + infl, t) +
-              params.healthCost * Math.pow(1 + hInfl, t) +
+              annualHealth +
               oneoff * Math.pow(1 + infl, t) -
               inc * Math.pow(1 + infl, t);
             const withdraw = need;
@@ -1412,11 +1424,12 @@
       const accessibleStart = readNum("accessibleCorpus");
       const yearlySavings = readNum("yearlySavings");
       const livingExpenseRaw = readNum("livingExpense");
-      const expenseChange = readNum("expenseChange");
-      const livingExpense = Math.max(0, livingExpenseRaw * (1 + expenseChange / 100));
+      const expenseReduction = readNum("expenseChange");
+      // Positive number = reduction (10 -> 10% lower); negative number = increase (-15 -> 15% higher)
+      const livingExpense = Math.max(0, livingExpenseRaw * (1 - expenseReduction / 100));
       const hintEl = document.getElementById("expChangeHint");
-      hintEl.textContent = expenseChange === 0
-        ? "-20% drop or +15% rise (today's ₹)"
+      hintEl.textContent = expenseReduction === 0
+        ? "e.g. 10 = 10% drop; use -15 for 15% increase"
         : `Post-retire: ${formatShortINR(livingExpense)}/yr in today's money`;
       const isAdv = currentMode === "advanced";
 
@@ -1426,6 +1439,7 @@
       const unlockAge = isAdv ? Math.floor(readNum("unlockAge")) : 60;
       const savingsGrowth = isAdv ? readNum("savingsGrowth") : 0;
       const healthCost = isAdv ? readNum("healthCost") : 0;
+      const refillYears = isAdv ? readNum("refillYears") : PRESETS[activePreset].refill;
       const activeOneoffs = isAdv ? oneoffs.filter(o => o.amount > 0) : [];
       const hasNegOneoff = isAdv && oneoffs.some(o => o.amount < 0);
       const badOneoffAge = isAdv && oneoffs.some(o => o.amount > 0 && (o.age < currentAge || o.age > endAge));
@@ -1448,8 +1462,11 @@
       ) {
         errors.push("Amounts and years cannot be negative.");
       }
-      if (expenseChange <= -100 || expenseChange > 500) {
-        errors.push("Post-retirement expense change must be greater than -100% and up to 500%.");
+      if (isAdv && healthCost > 0 && (refillYears < 1 || refillYears > 50)) {
+        errors.push("Medical refill cycle should be between 1 and 50 years.");
+      }
+      if (expenseReduction >= 100 || expenseReduction < -500) {
+        errors.push("Post-retirement expense reduction must be below 100% (use negative for an increase, e.g. -15).");
       }
       if (eqPct < 0 || eqPct > 100) errors.push("Portfolio equity share must be between 0% and 100%.");
 
@@ -1471,7 +1488,7 @@
         currentAge, retireAge, endAge,
         accessibleStart, lockedStart, unlockAge,
         yearlySavings, savingsGrowth,
-        livingExpense, healthCost,
+        livingExpense, healthCost, refillYears,
         oneoffList: activeOneoffs,
         postIncome, postIncomeYrs,
         taxRate, equityShare: eqPct / 100,
@@ -1737,7 +1754,17 @@
       });
     });
 
-    document.querySelectorAll("input:not(.inr-input)").forEach(el => {
+    // Keep expenseChange easy to type with a negative sign on mobile keyboards
+    const expChangeEl = document.getElementById("expenseChange");
+    expChangeEl.addEventListener("input", () => {
+      const cleaned = expChangeEl.value.replace(/[^0-9.-]/g, "");
+      const normalized = cleaned.replace(/(?!^)-/g, "");
+      if (expChangeEl.value !== normalized) expChangeEl.value = normalized;
+      if (normalized === "-" || normalized === "." || normalized === "-.") return;
+      calculate();
+    });
+
+    document.querySelectorAll("input:not(.inr-input):not(#expenseChange)").forEach(el => {
       el.addEventListener("input", calculate);
       el.addEventListener("change", calculate);
     });
