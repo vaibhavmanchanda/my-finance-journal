@@ -715,7 +715,7 @@
               <span class="hint">Rent or EMI, groceries, utilities, school fees, insurance premiums</span>
               <div class="input-wrap">
                 <span class="input-prefix">₹</span>
-                <input id="essentialSpend" type="number" min="0" step="1000" value="65000" />
+                <input id="essentialSpend" class="inr-input" type="text" inputmode="numeric" value="65,000" />
               </div>
             </div>
 
@@ -724,7 +724,7 @@
               <span class="hint">Cash you can reach quickly without penalty (savings account, FD, etc.)</span>
               <div class="input-wrap">
                 <span class="input-prefix">₹</span>
-                <input id="currentLiquid" type="number" min="0" step="5000" value="300000" />
+                <input id="currentLiquid" class="inr-input" type="text" inputmode="numeric" value="3,00,000" />
               </div>
             </div>
 
@@ -733,7 +733,7 @@
               <span class="hint">Leave blank or 0 if you only want to see the target amount</span>
               <div class="input-wrap">
                 <span class="input-prefix">₹</span>
-                <input id="monthlySaving" type="number" min="0" step="1000" value="25000" />
+                <input id="monthlySaving" class="inr-input" type="text" inputmode="numeric" value="25,000" />
               </div>
             </div>
 
@@ -993,9 +993,18 @@
     }
 
     function readNum(id) {
-      const raw = document.getElementById(id).value.trim();
+      const raw = document.getElementById(id).value.replace(/,/g, "").trim();
       if (raw === "") return 0;
       return Number(raw);
+    }
+
+    function formatInrInput(el) {
+      const raw = el.value.replace(/,/g, "").trim();
+      if (raw === "" || raw === "-") return;
+      const num = Number(raw);
+      if (Number.isNaN(num)) return;
+      const sign = num < 0 ? "-" : "";
+      el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
     }
 
     function setMode(mode) {
@@ -1219,7 +1228,23 @@
       `;
     }
 
-    document.querySelectorAll("input").forEach(el => {
+    document.querySelectorAll(".inr-input").forEach(el => {
+      formatInrInput(el);
+      el.addEventListener("blur", () => formatInrInput(el));
+      el.addEventListener("input", () => {
+        const clean = el.value.replace(/[^0-9.-]/g, "");
+        if (clean !== "" && clean !== "-") {
+          const num = Number(clean);
+          if (!Number.isNaN(num)) {
+            const sign = clean.startsWith("-") ? "-" : "";
+            el.value = sign + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          }
+        }
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("input:not(.inr-input)").forEach(el => {
       el.addEventListener("input", calculate);
       el.addEventListener("change", calculate);
     });
