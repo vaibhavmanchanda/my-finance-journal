@@ -1156,6 +1156,8 @@
     }
 
     function resetFireInputs() {
+      document.getElementById("currentAge").value = "";
+      document.getElementById("retireAge").value = "";
       document.getElementById("accessibleCorpus").value = "";
       document.getElementById("lockedCorpus").value = "";
       document.getElementById("yearlySavings").value = "";
@@ -1388,8 +1390,25 @@
       document.getElementById("eqLabel").textContent = eqPct + "%";
       document.getElementById("debtLabel").textContent = (100 - eqPct) + "%";
 
+      const curAgeRaw = document.getElementById("currentAge").value.trim();
+      const retAgeRaw = document.getElementById("retireAge").value.trim();
       const currentAge = Math.floor(readNum("currentAge"));
       const retireAge = Math.floor(readNum("retireAge"));
+      const errorBox = document.getElementById("errorBox");
+
+      if (curAgeRaw === "" || retAgeRaw === "") {
+        errorBox.classList.remove("show");
+        document.getElementById("resultSub").textContent = "Enter your current age and retirement age to see estimates.";
+        document.getElementById("simpleHeroCard").innerHTML = `<div style="text-align:center; padding:18px 10px; color:var(--muted); font-size:14px;">Enter your current age, retirement age, and expenses on the left to calculate.</div>`;
+        document.getElementById("advHeroCard").innerHTML = `<div style="text-align:center; padding:18px 10px; color:var(--muted); font-size:14px;">Enter your current age, retirement age, and expenses on the left to calculate.</div>`;
+        document.getElementById("simpleChart").innerHTML = "";
+        document.getElementById("fireChart").innerHTML = "";
+        document.getElementById("sensitivityRows").innerHTML = "";
+        document.getElementById("mcFailPct").textContent = "-";
+        document.getElementById("mcSurvPct").textContent = "-";
+        document.getElementById("mcP10").textContent = "-";
+        return;
+      }
       const accessibleStart = readNum("accessibleCorpus");
       const yearlySavings = readNum("yearlySavings");
       const livingExpenseRaw = readNum("livingExpense");
@@ -1413,7 +1432,6 @@
       const postIncome = readNum("postIncome");
       const postIncomeYrs = Math.floor(readNum("postIncomeYrs"));
 
-      const errorBox = document.getElementById("errorBox");
       const errors = [];
       if (currentAge < 18 || currentAge > 95) errors.push("Current age should be between 18 and 95.");
       if (retireAge < currentAge) errors.push("Retirement age cannot be less than your current age.");
