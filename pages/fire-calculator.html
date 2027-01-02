@@ -675,7 +675,10 @@
 
   <main class="section section-soft" style="padding-top: 32px;">
     <div class="container">
-      <a class="back-btn" href="./calculators.html">← Back to all calculators</a>
+      <div class="calc-top-bar">
+        <a class="back-btn" href="./calculators.html">← Back to all calculators</a>
+        <button class="reset-btn" type="button" onclick="resetFireInputs()" title="Clear manual inputs, keep assumptions">↺ Reset inputs</button>
+      </div>
 
       <div class="goal-card">
         <strong>Goal:</strong> Estimate how much you need to retire and check whether your money lasts through age 90 across inflation and healthcare.
@@ -1152,6 +1155,21 @@
     function removeOneoffRow(idx) {
       if (oneoffs.length <= 1) return;
       oneoffs.splice(idx, 1);
+      renderOneoffs();
+      calculate();
+    }
+
+    function resetFireInputs() {
+      document.getElementById("accessibleCorpus").value = "";
+      document.getElementById("lockedCorpus").value = "";
+      document.getElementById("yearlySavings").value = "";
+      document.getElementById("livingExpense").value = "";
+      document.getElementById("expenseChange").value = "0";
+      document.getElementById("postIncome").value = "";
+      document.getElementById("postIncomeYrs").value = "0";
+      document.getElementById("savingsGrowth").value = "0";
+      document.getElementById("healthCost").value = "";
+      oneoffs = [{ label: "", amount: 0, age: 55 }];
       renderOneoffs();
       calculate();
     }
