@@ -13,6 +13,12 @@
   --ink: #262B23;
   --muted: #586053;
   --border: #D9DFE4;
+  --grid-line: #EAEFF2;
+  --status-ok: #355E3B;
+  --status-warn: #9A4A3A;
+  --status-error-bg: #FDF2F2;
+  --status-error-border: #B44C4C;
+  --status-error-text: #873232;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
