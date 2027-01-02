@@ -280,9 +280,9 @@
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 5px;
-      background: #FDF2F2;
-      border-left: 3px solid #B44C4C;
-      color: #873232;
+      background: var(--status-error-bg);
+      border-left: 3px solid var(--status-error-border);
+      color: var(--status-error-text);
       font-size: 13px;
     }
     .error-msg.show { display: block; }
@@ -345,7 +345,7 @@
       margin-top: 6px;
       line-height: 1.5;
     }
-    .status-met { color: #355E3B; font-weight: 600; }
+    .status-met { color: var(--status-ok); font-weight: 600; }
     .status-gap { color: var(--ink); font-weight: 600; }
     .status-na { color: var(--muted); font-style: italic; }
 
@@ -1057,7 +1057,7 @@
         const target = s.months * spend;
         const gap = Math.max(0, target - liquid);
         const pct = target > 0 ? Math.min(100, Math.round((liquid / target) * 100)) : 0;
-        const barColor = s.cls === "base" ? "#D2A33E" : "#3F4639";
+        const barColor = gap === 0 ? "var(--status-ok)" : (s.cls === "base" ? "var(--gold)" : "var(--olive-deep)");
         let detail = "";
         if (target === 0) {
           detail = `<span class="status-na">Enter monthly spend</span>`;
@@ -1214,17 +1214,17 @@
         : `M ${padL},${startY} L ${reachX},${reachY}`;
 
       svg.innerHTML = `
-        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#D9DFE4" stroke-width="1"/>
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#D9DFE4" stroke-width="1"/>
-        <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#D2A33E" stroke-width="1.8" stroke-dasharray="5,4"/>
-        <text x="${padL - 6}" y="${targetY + 4}" text-anchor="end" fill="#7F6322" font-size="10" font-weight="600" font-family="Source Sans 3, sans-serif">Target</text>
-        <text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" fill="#586053" font-size="10" font-family="Source Sans 3, sans-serif">₹0</text>
-        <path d="${areaPath}" fill="rgba(63, 70, 57, 0.14)"/>
-        <path d="${linePath}" fill="none" stroke="#3F4639" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="${padL}" cy="${startY}" r="4" fill="#6B705C"/>
-        <circle cx="${gap === 0 ? padL + plotW : reachX}" cy="${gap === 0 ? startY : reachY}" r="4.5" fill="#D2A33E" stroke="#3F4639" stroke-width="1.5"/>
-        <text x="${padL}" y="${H - 7}" text-anchor="start" fill="#586053" font-size="10.5" font-family="Source Sans 3, sans-serif">Today</text>
-        <text x="${W - padR}" y="${H - 7}" text-anchor="end" fill="#586053" font-size="10.5" font-family="Source Sans 3, sans-serif">${formatDuration(totalMonths)}</text>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"/>
+        <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="${padL - 6}" y="${targetY + 4}" text-anchor="end" fill="var(--gold-dark)" font-size="10" font-weight="600" font-family="Source Sans 3, sans-serif">Target</text>
+        <text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="Source Sans 3, sans-serif">₹0</text>
+        <path d="${areaPath}" fill="var(--olive-deep)" fill-opacity="0.14"/>
+        <path d="${linePath}" fill="none" stroke="var(--olive-deep)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="${padL}" cy="${startY}" r="4" fill="var(--olive-muted)"/>
+        <circle cx="${gap === 0 ? padL + plotW : reachX}" cy="${gap === 0 ? startY : reachY}" r="4.5" fill="var(--gold)" stroke="var(--olive-deep)" stroke-width="1.5"/>
+        <text x="${padL}" y="${H - 7}" text-anchor="start" fill="var(--muted)" font-size="10.5" font-family="Source Sans 3, sans-serif">Today</text>
+        <text x="${W - padR}" y="${H - 7}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="Source Sans 3, sans-serif">${formatDuration(totalMonths)}</text>
       `;
     }
 
